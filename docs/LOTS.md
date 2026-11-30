@@ -75,6 +75,8 @@ Les lots portent un nom, pas un numéro : les numéros 1 à 3 ter désignent dé
 **Puis (décisions du parent du 7 novembre 2026) : le lot « Nouveaux boutons, mascotte du récif et étoiles »** (fiche 25) : les 13 images de boutons générées par le parent (Nano Banana) remplacent les tuiles des exercices, les galets de l'accueil, les boutons du récif, de l'album, de la boutique et la maison ; la mascotte vivante à la place de sa petite tête dans le récif ; la phrase de la réserve arc-en-ciel vide quand toutes les zones sont ouvertes ; les étoiles arc-en-ciel et de diamant qui se distinguent en petit. **État : fait** (PR #79 ; 1 phrase à fabriquer ; la boucle de la mascotte gardée au lieu de la vidéo, mesure à l'appui ; un défaut ancien trouvé par la recette et corrigé : la correction qui parlait encore après « passer l'échauffement »).
 
 
+**Puis (décisions du parent des 27 et 30 novembre 2026) : le lot « Double toucher qui valide, étoiles après la séance du jour »** (fiche 26) : sur les écrans de choix, deux touchers valent la coche verte, boutique comprise ; l'entraînement libre rapporte des étoiles, de façon dégressive, réglable par le parent. **État : à faire.**
+
 **Pourquoi cet ordre.**
 
 - Les correctifs de la confrontation avant les leçons et les sommes : ces lots s'appuient sur les règles du module 2 telles qu'elles seront écrites.
@@ -1436,3 +1438,42 @@ La même erreur deux fois dans une séance relance la leçon (une fois), comme p
 **Documents** : `docs/SPEC.md`, `docs/ARCHITECTURE.md`, le guide du parent (déposer une image de bouton, la commande), le journal de conception, `CLAUDE.md` (l'exception des boutons) ; mesures, captures, décisions et phrases à fabriquer dans la demande de fusion.
 
 **Recette du lot** : la méthode commune, sur le banc Android ; un parcours `tests/e2e/nouveaux-boutons.mjs` (chaque écran touché, la zone tactile ronde, l'entourage, les lueurs, la mascotte du récif, les étoiles ; 1280 × 800, 1920 × 1200, `s5e`, `petit-smartphone`).
+
+### 26. Lot « Double toucher qui valide, étoiles après la séance du jour »
+
+**Origine** : demandes du parent du 27 novembre 2026, et ses décisions du 30 novembre sur les recommandations de la conception.
+
+**D'un seul tenant**, une seule demande de fusion, avec la recette sur le banc Android (profil `s5e`, et `petit-smartphone` pour les écrans touchés). Les détails laissés à la session vont dans le journal et dans « Choix faits sans le parent ».
+
+**1. Deux touchers valent la coche verte, sur les écrans de choix.**
+- **Le principe** : partout où l'enfant **choisit** et confirme avec la coche verte, toucher deux fois le même choix revient exactement à le toucher, puis à toucher la coche. La coche reste, pour l'enfant qui la voit. C'est la règle des tuiles de l'écran « choisir » et des galets de l'accueil, étendue aux écrans qui demandaient encore la coche. La raison : l'enfant peut ne pas voir la coche.
+- **Le sélecteur de difficulté** (les vagues et leurs étoiles, section 3) : deux touchers sur une vague la valident, et la séance démarre, comme avec la coche. Cela vaut aussi quand l'exercice a été choisi (« choisir », « Encore ! », « À toi ! ») : la règle « rien ne démarre sans la coche » devient « rien ne démarre sans la coche, ou sans un second toucher sur la même vague ». Un toucher isolé sur une vague ne fait toujours que la sélectionner et dire ce qu'elle rapporte.
+- **La boutique : deux touchers sur une tuile achètent** (décision du parent, sans garde-fou), et de même pour « faire briller ». Le second toucher achète **même si la mascotte n'a pas fini de dire le prix**. Il n'achète que s'il y a assez d'étoiles et que la coche aurait été proposée. Sinon, il redit ce que c'est, comme aujourd'hui (« Il te manque N étoiles. », pas encore arrivée, légendaire, zone fermée). Aujourd'hui, toucher encore la tuile redit seulement ce que c'est : c'est cette règle qui change. Les garanties de l'achat restent celles de la fiche 10 : jamais à moitié, jamais deux fois. Un troisième toucher rapide n'achète pas une seconde fois.
+- **Tous les autres écrans qui ont une coche de choix** : la session les recense (`docs/SPEC.md`, section 2.x et 3 ; le code) et applique la même règle. Elle donne la liste dans la demande de fusion.
+- **Exclues, sans exception : les coches qui valident une réponse.** C'est la coche du pavé (additions, échauffement, calcul rapide, multiplication, dictée, problèmes…) et « J'ai payé » à l'étal. Deux touchers sur une touche du pavé écrivent deux chiffres, ils ne valident jamais la réponse. Deux touchers sur l'argent ne paient jamais.
+- **Ce que dit la mascotte** : les consignes qui ne parlent que de la coche disent aussi le second toucher. Par exemple, au lieu de « Si tu es d'accord, touche la coche verte. » : « Si tu es d'accord, touche-la encore, ou touche la coche verte. » Même chose pour la consigne de la boutique et celle du sélecteur. Les phrases nouvelles sont listées (voix).
+
+**2. Des étoiles après la séance du jour.**
+- **Aujourd'hui** : l'entraînement libre (« Encore ! », ou « À toi ! » quand la séance du jour est faite) ne rapporte ni étoiles ni coquillages (section 10). Seule exception : une leçon choisie seule rapporte 3 étoiles, une fois par jour.
+- **Désormais** : une fois la séance du jour faite (la lune), l'entraînement libre rapporte des étoiles de mer, à un **taux dégressif** :
+  - **la 1re séance d'entraînement libre du jour : 70 %** des étoiles qu'elle aurait rapportées en séance ;
+  - **la 2e : 50 %** ;
+  - **la 3e et les suivantes : 30 %** (palier bas, sans plafond par jour : décision du parent, « si l'enfant veut jouer longtemps et accumuler des étoiles, libre à elle »).
+- **Ce qui compte** : seulement les **bonnes réponses** (1 étoile, 2 pour une erreur corrigée), multipliées par le cran choisi, puis par le taux du palier. **Pas** de bonus de séance terminée (10 étoiles), ni de record, ni de série, ni de coquillage, ni de carte. L'étoile arc-en-ciel d'un niveau franchi suit la règle actuelle de l'entraînement libre, inchangée. Les leçons choisies seules gardent leur règle.
+- **Les arrondis** : les étoiles s'accumulent en fractions dans un compteur caché, et l'enfant voit gagner une étoile entière dès que le compteur la franchit. Aucune fraction affichée, aucune étoile perdue par arrondi.
+- **Ce qu'est une « séance » d'entraînement libre**, pour les paliers : du choix d'un exercice jusqu'au retour à l'accueil. **Choix de la conception, à confirmer par la session sur le code** : une séance libre qui dure, sans retour à l'accueil, passe aussi au palier suivant toutes les **10 minutes** (la durée d'une séance du jour). Sinon, rester des heures dans la même partie garderait 70 %, à l'inverse de l'intention du parent. Le réglage est dans le contenu (`cartes.json`), à 10 minutes par défaut.
+- **Ce que voit l'enfant** : les étoiles volent vers le compteur comme en séance. La phrase d'entrée de « Encore ! » change : « Ici, on s'entraîne pour le plaisir » n'est plus vrai. Par exemple : « Tu veux encore jouer ? Choisis ! Tu gagnes encore des étoiles. » On ne parle pas des pourcentages à l'enfant. La phrase des 10 minutes (« Tu t'entraînes depuis longtemps ! ») reste.
+- **L'espace parent** :
+  - un réglage « **Étoiles après la séance du jour** », avec le choix entre « aucune » (la règle d'avant) et « dégressif 70 % · 50 % · 30 % » (par défaut). Les trois taux sont dans `cartes.json` ; le parent choisit entre ces deux options, sans saisir de pourcentage ;
+  - dans l'historique, pour chaque séance libre, les étoiles gagnées et le taux appliqué.
+- **La boutique** : en mode « Arrivages » (par défaut), le rythme des créatures nouvelles ne change pas (2 par semaine d'école). Des étoiles en plus n'accélèrent pas la collection : elles vont à « faire briller ». Le guide du parent dit qu'en cas de gros stock d'étoiles, le réglage des prix (2, 3 ou 4 séances par semaine) existe.
+- **La simulation** (`tests/sim-seances.mjs`) : ajouter l'entraînement libre après la séance (par exemple 0, 10 et 20 minutes, 2 et 4 jours par semaine). Donner, pour chaque cas et avec ou sans le réglage : la date de la collection complète (hors légendaires), celle des brillantes, et le stock d'étoiles moyen en fin de semaine.
+
+**Voix** : les phrases nouvelles (consignes de la coche, entrée de « Encore ! »), listées avec leur nombre. Aucune voix n'est fabriquée dans le lot.
+
+**Documents** : `docs/SPEC.md` (sections 2, 3, 10 et 12), le guide du parent, le journal de conception.
+
+**Recette du lot** : la méthode commune, sur le banc Android. En plus :
+- des tests unitaires des paliers (70, 50, 30, les 10 minutes, le compteur de fractions, aucun bonus) et du réglage ;
+- un parcours `tests/e2e/double-toucher.mjs` pour chaque écran de choix recensé, dont la boutique. Il vérifie : achat en deux touchers, sans étoiles assez, troisième toucher rapide, et qu'aucune coche de réponse (pavé, étal) ne se valide par un double toucher ;
+- un parcours de l'entraînement libre après la séance du jour : trois séances libres de suite, et une séance libre de plus de 10 minutes, avec les étoiles comptées à chaque palier.

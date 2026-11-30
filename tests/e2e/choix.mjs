@@ -111,7 +111,7 @@ const pick = async (page, sel) => { await page.waitForSelector(sel, { timeout: 1
   await page.waitForTimeout(500); await page.screenshot({ path: join(OUT, "11-sans-echauffement.png") });
   check(!errors.length, `aucune erreur (${errors.join(" | ")})`); await context.close();
 }
-// 6. « Encore ! » (séance du jour faite) ouvre le même écran, sans étoiles
+// 6. « Encore ! » (séance du jour faite) ouvre le même écran
 {
   const { page, context, errors } = await open("", async () => { const n = Date.now(); await window.__app.store.add("seances", { debut: Math.max(n - 600000, new Date(n).setHours(0, 0, 0, 0)), fin: n, terminee: true, module: 1, etapes: [] }); });
   await page.waitForSelector(".again"); await tap(page, ".again");
@@ -119,7 +119,7 @@ const pick = async (page, sel) => { await page.waitForSelector(sel, { timeout: 1
   check((await page.locator(".choix-ex").count()) === 7, "« Encore ! » : le même écran de choix");
   await pick(page, '.choix-ex[aria-label="ligne"]'); await pick(page, '.choix-ex[aria-label="ligne"]'); await pick(page, '.choix-tuile[data-key="3"]'); await pick(page, '.choix-tuile[data-key="3"]');
   await page.waitForSelector(".cran", { timeout: 15000 });
-  check(true, "puis le sélecteur sans étoiles");
+  check(true, "puis le sélecteur (avec les étoiles de chaque cran depuis la fiche 26 : tests/e2e/double-toucher.mjs)");
   check(!errors.length, `aucune erreur (${errors.join(" | ")})`); await context.close();
 }
 await browser.close(); srv.close();

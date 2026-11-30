@@ -8,7 +8,7 @@
 //  3. une leçon jamais vue : « rejouer » et « passer » dès le début (pas de « phrase précédente ») ;
 //     passée : pas d'étoiles, notée « passée » ;
 //  4. après la séance du jour : la lune en décor, « Encore ! » et l'entraînement libre (réponses marquées
-//     « libre », aucune étoile, aucun coquillage ; la maison le quitte) ;
+//     « libre », 70 % des étoiles la première fois du jour, aucun coquillage (fiche 26) ; la maison le quitte) ;
 //  5. l'espace parent montre les « je ne sais pas », l'exemple passé, la correction passée et l'entraînement libre.
 // Le bouton « passer » est toujours le même, à la même place (en haut à droite), zone tactile de 64 px au moins.
 // Captures dans tests/e2e/out/ergonomie.
@@ -119,7 +119,7 @@ check(await page.evaluate(() => { const m = document.querySelector(".moon"); ret
 // ---- 4 : l'entraînement libre
 const stars0 = await page.evaluate(() => [window.__app.rewards.st.total, window.__app.rewards.st.coquillages]);
 await page.tap(".again", { force: true });
-// (lot 3 : « Encore ! » ouvre l'écran « choisir », sans étoiles : l'exercice, puis le niveau ; deux touchers chacun)
+// (lot 3 : « Encore ! » ouvre l'écran « choisir » : l'exercice, puis le niveau ; deux touchers chacun)
 await page.waitForSelector(".choix-ex", { timeout: 20000 }); await page.waitForTimeout(600);
 await shot("7-encore-menu");
 check((await page.locator(".choix-ex").count()) === 7, "entraînement libre : l'écran « choisir » (ligne, additions, calcul rapide, voiliers, multiplication, étal, problèmes ; lot « Les leçons » : les leçons ont leur bulle à l'accueil)");
@@ -130,7 +130,10 @@ await page.tap('.choix-tuile[data-conseille="1"]', { force: true }); await page.
 await page.waitForSelector(".cran-ok", { timeout: 20000 }); await page.tap(".cran-ok", { force: true });
 for (let i = 0; i < 3; i++) { await waitQ(); if (i === 0) { await page.waitForTimeout(300); await shot("8-libre-ligne"); } await answerRight(); await page.waitForTimeout(300); }
 const stars1 = await page.evaluate(() => [window.__app.rewards.st.total, window.__app.rewards.st.coquillages, window.__app.hud.shown]);
-check(stars1[0] === stars0[0] && stars1[1] === stars0[1] && stars1[2] === stars0[0], `entraînement libre : ni étoile ni coquillage (${stars1[0]} étoiles avant et après)`);
+// (lot « Double toucher qui valide, étoiles après la séance du jour », fiche 26 : la séance du jour faite, l'entraînement libre rapporte
+// 70 % des étoiles de ses bonnes réponses la première fois du jour ; 3 bonnes réponses au cran conseillé : 2,1, donc 2 étoiles ;
+// jamais de coquillage)
+check(stars1[0] === stars0[0] + 2 && stars1[1] === stars0[1], `entraînement libre : 2 étoiles pour 3 bonnes réponses (70 %), aucun coquillage (${stars0[0]} étoiles avant, ${stars1[0]} après)`);
 await waitQ();
 await page.tap(".session-home", { force: true }); await page.waitForTimeout(800);
 check((await page.locator(".again").count()) === 1 && (await page.locator(".answer").count()) === 0 && (await page.evaluate(() => [...document.querySelectorAll(".nsp")].every((e) => getComputedStyle(e).visibility === "hidden"))) /* (lot « Recette de l'enfant » : l'écran quitté est détruit, son « je ne sais pas » n'existe plus) */, "la maison quitte l'entraînement libre : retour à la lune et à « Encore ! »");

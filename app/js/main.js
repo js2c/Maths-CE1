@@ -594,8 +594,12 @@ function warmupSkipKey(onSkip) {
     // d'être arrêtée par l'abandon (tests/e2e/passer-echauffement-correction.mjs)
     confirm: () => { back(); voice.stop(); app.facts?.abortFix?.(); app.facts?.abortAid?.(); clock.resume(); voice.resume(); onSkip(); },
   });
-  onBrief(app, key, () => ws.tap(), "passerEchauffement");
-  onBrief(app, check, () => { pop(check); ws.check(); }, "ouiPasserEchauffement");
+  // (lot « Double toucher qui valide, étoiles après la séance du jour », fiche 26) la coche se pose à la place du bouton : deux
+  // touchers sur le bouton passent l'échauffement, comme le bouton puis la coche ; un second toucher moins de `toucher.rebondMs`
+  // après le premier (le doigt qui rebondit) est ignoré, comme sur les écrans de choix
+  let tKey = -Infinity;
+  onBrief(app, key, () => { if (ws.tap()) tKey = performance.now(); }, "passerEchauffement");
+  onBrief(app, check, () => { if (performance.now() - tKey < (app.toucher?.rebondMs ?? 60)) return; pop(check); ws.check(); }, "ouiPasserEchauffement");
   app.warmupSkip = ws;
   return { remove() { ws.stop(); key.remove(); check.remove(); stage.root.classList.remove("attente-passer"); app.warmupPending = false; if (app.warmupSkip === ws) app.warmupSkip = null; } };
 }

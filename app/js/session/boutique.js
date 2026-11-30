@@ -10,9 +10,15 @@
 //    encore touchée a un halo doré qui respire ;
 //  - toucher une tuile la SÉLECTIONNE comme sur les écrans de choix (bordure corail, elle se balance) ; la mascotte dit ce que
 //    c'est, dans une bulle qui part de la tuile (session/selection.js, bulleTuile) ; si l'enfant a assez d'étoiles, une croix
-//    rouge et une coche verte (88 px) se posent sous la tuile (au-dessus pour la dernière rangée). SEULE LA COCHE ACHÈTE ;
-//    toucher encore la tuile redit seulement ce que c'est ; la croix, ou un toucher ailleurs, annule. Pas de double toucher
-//    rapide ici (lot « Correctifs : passage… », point 11 : il ne s'applique pas aux tuiles de la boutique) ;
+//    rouge et une coche verte (88 px) se posent sous la tuile (au-dessus pour la dernière rangée). La croix, ou un toucher
+//    ailleurs, annule. (Lot « Double toucher qui valide, étoiles après la séance du jour », décision du parent du 30 novembre
+//    2026, fiche 26 : DEUX TOUCHERS SUR UNE TUILE ACHÈTENT, sans garde-fou.) Toucher encore la tuile choisie revient à toucher
+//    la coche, même si la mascotte n'a pas fini de dire le prix : seulement si la coche est là (assez d'étoiles, une créature à
+//    vendre ou à faire briller) ; sinon, il redit ce que c'est, comme avant (« Il te manque N étoiles. », pas encore arrivée,
+//    légendaire, zone fermée). Quand les deux coches sont là (les étoiles de mer et l'étoile arc-en-ciel), c'est celle des
+//    étoiles de mer (choix de la session : « assez d'étoiles », et l'étoile arc-en-ciel, plus rare, n'est donnée que par sa
+//    coche) ; quand seule celle de l'étoile arc-en-ciel est là, c'est elle. Un second toucher moins de `toucher.rebondMs` après
+//    le premier (le doigt qui rebondit) est ignoré ; un troisième toucher rapide n'achète rien : l'achat verrouille la vitrine ;
 //  - l'achat (rewards.acheter) est ENREGISTRÉ AVANT l'animation, en une seule écriture : les étoiles volent du compteur à la
 //    créature, le compteur descend avec elles ; la créature sort de la vitrine, grandit au milieu dans une gerbe d'étincelles,
 //    puis file vers le bouton du récif ; « faire briller » : les étoiles volent, une gerbe, la tuile s'irise.
@@ -275,6 +281,14 @@ export class Boutique {
   toucher(b) {
     if (this.verrou) return;
     const { app } = this, { voice, rewards, text, cartes } = app, c = b.carte, e = this.etat(c), cout = rewards.cout(c.id, e);
+    // (fiche 26) le second toucher sur la tuile choisie vaut sa coche, quand elle est là
+    const maintenant = performance.now();
+    if (this.sel === b) {
+      if (maintenant - (this.tSel ?? -Infinity) < (app.toucher?.rebondMs ?? 60)) return;
+      const vue = (k) => k.style.visibility === "visible", mer = vue(this.conf[1]), arc = vue(this.conf[2]);
+      if (mer || arc) { this.tSel = maintenant; this.parTuile = true; return this.acheter(!mer); }
+    }
+    this.tSel = maintenant;
     if (this.aVoir.has(c.id)) { this.aVoir.delete(c.id); rewards.voir(c.id); b.classList.remove("nouvelle"); }
     if (this.sel !== b) { this.deselection(); this.sel = b; this.entourer(b, true); if (e === "terne") b.repaint(); setTimeout(() => { if (this.sel === b && !this.verrou) b.classList.add("choisie"); }, 450); }
     pop(b);
@@ -307,7 +321,8 @@ export class Boutique {
   async acheter(arc = false) {
     if (this.verrou || !this.sel) return;
     const { app } = this, { rewards, rnd, voice, bulle, hud, text, ocean, cartes } = app, b = this.sel, c = b.carte, e = this.etat(c);
-    pop(this.conf[arc ? 2 : 1]);
+    if (this.parTuile) pop(b); else pop(this.conf[arc ? 2 : 1]);
+    this.parTuile = false;
     // (la réserve, avant l'achat : l'étoile arc-en-ciel en part)
     const de = hud?.reserves?.centre("arc") ?? [1170, 56];
     // L'ACHAT, enregistré tout de suite (rien si ce n'est plus possible : un second toucher très rapide, pas assez d'étoiles)

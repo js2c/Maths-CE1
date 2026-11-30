@@ -16,7 +16,7 @@ const carte = (id) => cartes.cartes.find((c) => c.id === id);
 test("chaque état d'une place a sa phrase, et chaque phrase est dans l'inventaire de la voix", () => {
   const crabe = carte("crabe"), hippo = carte("hippocampe"), requin = carte("grand-requin-blanc"), dauphin = carte("dauphin");
   const cas = [
-    [crabe, "vendre", 40, 50, /^C'est le crabe ! Pour l'avoir, il faut 40 étoiles\. Si tu es d'accord, touche la coche verte\.$/],
+    [crabe, "vendre", 40, 50, /^C'est le crabe ! Pour l'avoir, il faut 40 étoiles\. Si tu es d'accord, touche-la encore, ou touche la coche verte\.$/],
     [hippo, "vendre", 100, 58, /^C'est l'hippocampe ! Pour l'avoir, il faut 100 étoiles\. Il te manque 42 étoiles\.$/],
     [crabe, "vendre", 40, 39, /Il te manque une étoile\.$/],
     // (lot « Réserves d'étoiles et étoiles arc-en-ciel », décision du parent du 2 novembre 2026 : des phrases plus courtes)

@@ -1,8 +1,11 @@
 // L'ENTRAÎNEMENT LIBRE (docs/SPEC.md, « Fin de séance ») : après la séance du jour, le bouton « Encore ! »
 // ouvre la liste des activités déjà débloquées : la ligne graduée à son niveau actuel, les additions de
 // l'échauffement, la revue des leçons déjà vues.
-//  - il ne rapporte ni étoiles de mer ni coquillages ; un niveau franchi y gagne son étoile arc-en-ciel, remise
-//    à la récompense de la séance suivante (lot 2) ;
+//  - (lot « Double toucher qui valide, étoiles après la séance du jour », décisions du parent des 27 et 30 novembre 2026, fiche 26)
+//    il rapporte des étoiles de mer, à un taux dégressif (70 %, 50 %, puis 30 % ; un palier de plus toutes les 10 minutes) :
+//    seulement les bonnes réponses et les erreurs corrigées, multipliées par le cran choisi (session/libre-etoiles.js) ; ni bonus,
+//    ni coquillage, ni carte ; le réglage du parent « aucune » rend la règle d'avant (ni étoiles ni coquillages). Un niveau
+//    franchi y gagne son étoile arc-en-ciel, remise à la récompense de la séance suivante (lot 2) ;
 //  - ses réponses sont enregistrées, marquées « libre », dans une séance marquée « libre » (elle ne compte
 //    jamais comme la séance du jour) ; elles comptent pour les règles d'adaptation et la révision espacée ;
 //  - pas de limite de durée ; au bout de 10 minutes, la voix propose d'arrêter (une fois) ;
@@ -25,6 +28,8 @@ import { Module4Runner } from "../modules/voiliers/runner.js";
 import { Module5Runner } from "../modules/mult/runner.js";
 import { Module6Runner } from "../modules/etal/runner.js";
 import { Module7Runner } from "../modules/problemes/runner.js";
+import { sameDay } from "./session.js";
+import { palierLibre, rangDuJour, reglageLibre, tauxLibre } from "./libre-etoiles.js";
 
 const PROPOSE_STOP_MS = 10 * 60000;
 // (lot « Correctifs de la confrontation 2 », écart 3.8, décision du parent du 3 novembre 2026) l'entraînement libre qui suit une leçon
@@ -39,10 +44,12 @@ export const guidesApresLecon = (seance, module, runner, apresLecon) => {
 
 export class FreeTraining {
   constructor(app, { store, module1, module2, module3 = null, module4 = null, module5 = null, module6 = null, module7 = null, problemes = null, rnd, seance = null }) { this.m7 = module7; this.banque = problemes; this.app = app; this.store = store; this.m1 = module1; this.m2 = module2; this.m3 = module3; this.m4 = module4; this.m5 = module5; this.m6 = module6; this.rnd = rnd; this.seance = seance; this.rec = null; this.cran = "conseille"; }
-  // le sélecteur, sans étoiles ; l'exercice a été choisi : il ne part jamais seul (décision du parent du 19 octobre 2026)
+  // le sélecteur ; l'exercice a été choisi : il ne part jamais seul (décision du parent du 19 octobre 2026) ; (fiche 26) avec ses
+  // étoiles quand l'entraînement libre en rapporte, sans en dire le nombre
   async pickCran() {
     const sel = this.seance?.selecteur; if (!sel?.actif) return (this.cran = "conseille");
-    this.cran = await chooseCran(this.app, { allowed: allowedCrans(await this.store.setting("cransAutorises")), stars: false, attenteS: null, cls: "free" });
+    const libre = (await this.reglage()) !== "aucune";
+    this.cran = await chooseCran(this.app, { allowed: allowedCrans(await this.store.setting("cransAutorises")), stars: false, libre, attenteS: null, cls: "free" });
     await this.seanceId(); this.rec.cran = this.cran; await this.store.put("seances", this.rec);
     return this.cran;
   }
@@ -52,9 +59,31 @@ export class FreeTraining {
     if (!this.rec) { const now = Date.now(); this.rec = { debut: now, fin: now, dureeS: 0, terminee: false, libre: true, module: chooseModule().module, questions: 0, justes: 0, reussite: null, etoiles: 0, etapes: [] }; this.rec.id = await this.store.add("seances", this.rec); }
     return this.rec.id;
   }
-  async answered(ok) {
+  // (fiche 26) le réglage du parent « Étoiles après la séance du jour » (cartes.json, `libre.reglage` par défaut)
+  async reglage() { return (this.reglageLibre ??= reglageLibre(this.app.cartes?.libre, await this.store.setting?.("etoilesLibre", null))); }
+  // (fiche 26) une fois par séance libre, à sa première réponse : son rang parmi les séances libres du jour, et la séance du jour
+  async preparerEtoiles() {
+    if (this.rang !== undefined) return;
+    const seances = await this.store.all("seances"), now = Date.now();
+    this.seanceDuJour = seances.some((s) => s.terminee && !s.libre && sameDay(s.debut, now));
+    this.rang = rangDuJour(seances, now, this.rec?.id);
+  }
+  // (fiche 26) les étoiles d'une réponse comptée (ni exemple guidé) : `etoiles`, ce que rend l'exercice (1, 2 pour une erreur
+  // corrigée), × le cran × le taux du palier ; le taux appliqué est noté dans la séance (l'historique du parent)
+  async etoiles(etoiles) {
+    const conf = this.app.cartes?.libre, reglage = await this.reglage(); await this.preparerEtoiles();
+    const palier = palierLibre(conf, this.rang, this.app.clock.now() - (this.t0 ?? this.app.clock.now()));
+    const taux = tauxLibre(conf, palier, { reglage, seanceDuJour: this.seanceDuJour });
+    if (reglage === "aucune") this.rec.etoilesLibre = "aucune";
+    else if (this.seanceDuJour && this.rec.taux?.at(-1) !== taux) (this.rec.taux ??= []).push(taux);
+    if (!taux || !(etoiles > 0)) return;
+    const mult = this.seance?.selecteur?.multiplicateurs?.[CRANS.indexOf(this.cran)] ?? 1;
+    this.rec.etoiles = (this.rec.etoiles ?? 0) + await this.app.rewards.addLibre(etoiles * mult * taux);
+  }
+  async answered(ok, etoiles = 0) {
     const now = Date.now();
     await this.seanceId();
+    await this.etoiles(etoiles);
     this.rec.questions++; if (ok) this.rec.justes++; this.rec.reussite = +(this.rec.justes / this.rec.questions).toFixed(3);
     this.rec.fin = now; this.rec.dureeS = Math.round((now - this.rec.debut) / 1000);
     await this.store.put("seances", this.rec);
@@ -64,7 +93,8 @@ export class FreeTraining {
   async menu() {
     const { app } = this;
     this.t0 ??= app.clock.now();
-    const c = await choose(app, { intro: `${app.text.data.encore} ${app.text.data.libre}`, stars: false, store: this.store, content: { module1: this.m1, module2: this.m2, module3: this.m3, module4: this.m4, module5: this.m5, module6: this.m6, module7: this.m7, seance: this.seance ?? {} } });
+    // (fiche 26) « Ici, on s'entraîne pour le plaisir » n'est plus vrai quand l'entraînement libre rapporte des étoiles
+    const c = await choose(app, { intro: `${app.text.data.encore} ${(await this.reglage()) === "aucune" ? app.text.data.libre : app.text.data.libreEtoiles}`, stars: false, store: this.store, content: { module1: this.m1, module2: this.m2, module3: this.m3, module4: this.m4, module5: this.m5, module6: this.m6, module7: this.m7, seance: this.seance ?? {} } });
     return this.start(c);
   }
   // l'exercice choisi ({ module, niveau } ou { module: 2, famille }), sans fin ; (lot « Les leçons » : `apresLecon`, la leçon
@@ -93,9 +123,9 @@ export class FreeTraining {
       const guide = g-- > 0, { q, cfg } = runner.next({ guide }), r = await screen.ask(q, cfg, { guide });
       // les étoiles de mer qu'elle rendrait sont ignorées ; un niveau franchi compte, et son étoile arc-en-ciel
       // est gardée pour la récompense de la séance suivante (docs/SPEC-LOT2.md, « Autres règles »)
-      const { events } = await runner.record(r, cfg);
+      const { etoiles, events } = await runner.record(r, cfg);
       for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-      if (!guide) await this.answered(r.ok);
+      if (!guide) await this.answered(r.ok, etoiles);
     }
   }
   // les additions de la famille choisie, sans fin (le déroulement de la notion du jour, réponses marquées « libre »)
@@ -109,9 +139,9 @@ export class FreeTraining {
     for (;;) {
       if (this.fini) return;
       const guide = g-- > 0, { q, cfg } = runner.next({ guide }), r = await screen.askNotion(q, cfg, { guide });
-      const { events } = await runner.record(r, cfg);
+      const { etoiles, events } = await runner.record(r, cfg);
       for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-      if (!guide) await this.answered(r.ok);
+      if (!guide) await this.answered(r.ok, etoiles);
     }
   }
   // lot 3 : le calcul rapide au niveau choisi, sans fin (réponses marquées « libre »)
@@ -124,9 +154,9 @@ export class FreeTraining {
     for (;;) {
       if (this.fini) return;
       const { q, cfg } = runner.next(), r = await app.calc.askNotion(q);
-      const { events } = await runner.record(r, cfg);
+      const { etoiles, events } = await runner.record(r, cfg);
       for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-      await this.answered(r.ok);
+      await this.answered(r.ok, q.guide ? 0 : etoiles);
     }
   }
   // lot « Multiplication » : la multiplication au niveau choisi, sans fin (réponses marquées « libre »)
@@ -141,9 +171,9 @@ export class FreeTraining {
       if (this.fini) return;
       const guide = g-- > 0, x = runner.next({ guide }); if (!x) { runner.var = new runner.var.constructor(runner.var.c); continue; }
       const r = await app.mult.askNotion(x.q);
-      const { events } = await runner.record(r, x.cfg);
+      const { etoiles, events } = await runner.record(r, x.cfg);
       for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-      if (!guide) await this.answered(r.ok);
+      if (!guide) await this.answered(r.ok, etoiles);
     }
   }
   // lot « Problèmes » : les problèmes au niveau choisi, sans fin (réponses marquées « libre ») ; tous les énoncés du niveau passés,
@@ -159,9 +189,9 @@ export class FreeTraining {
         const x = runner.next(); if (!x) { if (++vide > 2) return; runner.poses = new Set(); runner.var = new runner.var.constructor(runner.var.c); continue; }
         vide = 0;
         const r = await app.prob.askNotion(x.q);
-        const { events } = await runner.record(r, x.cfg);
+        const { etoiles, events } = await runner.record(r, x.cfg);
         for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-        await this.answered(r.ok);
+        await this.answered(r.ok, x.q.guide ? 0 : etoiles);
       }
     } finally { if (this.fini) app.prob.leave(); } // (la portée de l’entraînement libre, main.js, le fait aussi)
   }
@@ -180,9 +210,9 @@ export class FreeTraining {
       if (this.fini) return;
       const x = runner.next(); if (!x) { runner.var = new runner.var.constructor(runner.var.c); continue; }
       const r = await app.voiliers.ask(x.q);
-      const { events } = await runner.record(r, x.cfg);
+      const { etoiles, events } = await runner.record(r, x.cfg);
       for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-      if (!x.q.guide) await this.answered(r.ok);
+      if (!x.q.guide) await this.answered(r.ok, etoiles);
     }
   }
   // lot « L'étal du pêcheur » : l'étal au niveau choisi, sans fin (réponses marquées « libre ») ; la maison le quitte (main.js,
@@ -199,9 +229,9 @@ export class FreeTraining {
       if (this.fini) return;
       const x = runner.next(); if (!x) { runner.var = new runner.var.constructor(runner.var.c); continue; }
       const r = await app.etal.ask(x.q);
-      const { events } = await runner.record(r, x.cfg);
+      const { etoiles, events } = await runner.record(r, x.cfg);
       for (const e of events) if (e.type === "montee") await app.rewards.arcFromFree();
-      if (!x.q.guide) await this.answered(r.ok);
+      if (!x.q.guide) await this.answered(r.ok, etoiles);
     }
   }
 }

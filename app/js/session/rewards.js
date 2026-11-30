@@ -31,6 +31,7 @@
 // content/calendrier.json. Les fonctions pures sont testées par tests/unit/rewards.test.mjs, tests/unit/cartes.test.mjs et
 // tests/unit/boutique.test.mjs.
 import { sameDay } from "./session.js";
+import { gainLibre } from "./libre-etoiles.js";
 
 // ---------------------------------------------------------------- dates
 const DAY = 86400000;
@@ -196,6 +197,16 @@ export class Rewards {
   // des étoiles de mer gagnées : aussitôt dans le trésor
   async add(n, raison = "") { this.st = { ...this.st, total: this.st.total + n, cumul: this.st.cumul + n }; await this.save(); this.listeners.forEach((f) => f(n, raison)); }
   onChange(f) { this.listeners.add(f); }
+  // (lot « Double toucher qui valide, étoiles après la séance du jour », fiche 26) les étoiles d'une réponse de l'entraînement libre :
+  // `x` (des fractions : étoiles × cran × taux) s'ajoute au compteur caché, gardé d'une séance à l'autre (`libreFrac`) ; les
+  // étoiles entières qu'il franchit vont au trésor, en une seule écriture, et volent vers le compteur ; renvoie leur nombre
+  async addLibre(x) {
+    const { gagnees, frac } = gainLibre(this.st.libreFrac ?? 0, x, 1, 1);
+    this.st = { ...this.st, libreFrac: +frac.toFixed(6), total: this.st.total + gagnees, cumul: this.st.cumul + gagnees };
+    await this.save();
+    if (gagnees) this.listeners.forEach((f) => f(gagnees, "entraînement libre"));
+    return gagnees;
+  }
   // une étoile de diamant (nom interne : dorees) ou arc-en-ciel
   async special(kind, n = 1) { this.st = { ...this.st, [kind]: (this.st[kind] ?? 0) + n }; await this.save(); }
   // les réserves : étoiles de diamant et arc-en-ciel pas encore dépensées

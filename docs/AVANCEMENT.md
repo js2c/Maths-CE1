@@ -51,3 +51,9 @@ Tenu à jour par chaque session Claude Code. L'historique détaillé des lots 1 
 
 (Chaque session en cours tient ici sa rubrique « Reprise du lot … » : branche, demande de fusion, fait, reste, où elle en est exactement, décisions prises. La rubrique est déplacée dans l'archive une fois le lot fusionné.)
 
+### Reprise du lot « Double toucher qui valide, étoiles après la séance du jour » (fiche 26)
+
+- **Branche** : `claude/admiring-planck-qni026`, partie de `main` (f0860f4c, après la PR #80).
+- **Fait** : branche poussée, demande de fusion en brouillon ouverte.
+- **Reste** : (1) le recensement des écrans à coche de choix et le double toucher (sélecteur, boutique, faire briller, autres) ; (2) les étoiles de l'entraînement libre (paliers 70/50/30, 10 minutes, compteur de fractions, réglage du parent, historique) ; (3) la simulation ; (4) les documents ; (5) la recette sur le banc et la relecture indépendante.
+

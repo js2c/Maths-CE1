@@ -129,11 +129,13 @@ await page.tap('.choix-tuile[data-conseille="1"]', { force: true }); await page.
 // (décision du parent du 19 octobre 2026 : l'exercice choisi, le sélecteur ne part plus seul ; la coche le lance)
 await page.waitForSelector(".cran-ok", { timeout: 20000 }); await page.tap(".cran-ok", { force: true });
 for (let i = 0; i < 3; i++) { await waitQ(); if (i === 0) { await page.waitForTimeout(300); await shot("8-libre-ligne"); } await answerRight(); await page.waitForTimeout(300); }
-const stars1 = await page.evaluate(() => [window.__app.rewards.st.total, window.__app.rewards.st.coquillages, window.__app.hud.shown]);
+// (la troisième réponse est enregistrée un peu après son retour : on l'attend)
+await page.waitForFunction(() => (window.__app.free?.rec?.questions ?? 0) >= 3, null, { timeout: 10000 }).catch(() => {});
+const stars1 = await page.evaluate(() => [window.__app.rewards.st.total, window.__app.rewards.st.coquillages, window.__app.hud.shown, window.__app.free?.rec?.justes ?? 0]);
 // (lot « Double toucher qui valide, étoiles après la séance du jour », fiche 26 : la séance du jour faite, l'entraînement libre rapporte
 // 70 % des étoiles de ses bonnes réponses la première fois du jour ; 3 bonnes réponses au cran conseillé : 2,1, donc 2 étoiles ;
 // jamais de coquillage)
-check(stars1[0] === stars0[0] + 2 && stars1[1] === stars0[1], `entraînement libre : 2 étoiles pour 3 bonnes réponses (70 %), aucun coquillage (${stars0[0]} étoiles avant, ${stars1[0]} après)`);
+check(stars1[3] === 3 && stars1[0] === stars0[0] + 2 && stars1[1] === stars0[1], `entraînement libre : 2 étoiles pour 3 bonnes réponses (70 %), aucun coquillage (${stars0[0]} étoiles avant, ${stars1[0]} après, ${stars1[3]} bonnes réponses)`);
 await waitQ();
 await page.tap(".session-home", { force: true }); await page.waitForTimeout(800);
 check((await page.locator(".again").count()) === 1 && (await page.locator(".answer").count()) === 0 && (await page.evaluate(() => [...document.querySelectorAll(".nsp")].every((e) => getComputedStyle(e).visibility === "hidden"))) /* (lot « Recette de l'enfant » : l'écran quitté est détruit, son « je ne sais pas » n'existe plus) */, "la maison quitte l'entraînement libre : retour à la lune et à « Encore ! »");

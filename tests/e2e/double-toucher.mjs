@@ -4,8 +4,8 @@
 //     démarre sans la coche), un toucher seul ne fait que la choisir, la consigne dit le second toucher ;
 //  2. la boutique : deux touchers sur une tuile achètent (même pendant que la mascotte dit le prix) ; sans assez d'étoiles, le
 //     second toucher redit ce qui manque ; un troisième toucher rapide n'achète pas une seconde fois ; faire briller en deux
-//     touchers, avec les étoiles de mer, avec l'étoile arc-en-ciel quand c'est la seule coche, avec les étoiles de mer quand les
-//     deux coches sont là ; une créature pas encore arrivée n'est jamais achetée ;
+//     touchers, avec les étoiles de mer, avec l'étoile arc-en-ciel quand c'est la seule coche ; quand les deux coches sont là,
+//     le second toucher redit la phrase et n'achète rien (relecture, constat 3) ; une créature pas encore arrivée n'est jamais achetée ;
 //  3. « passer l'échauffement » : la coche se pose sous le doigt, deux touchers passent l'échauffement ;
 //  4. les coches qui valident une réponse, jamais : deux touchers sur une touche du pavé écrivent, ne valident pas ; deux touchers
 //     sur l'argent de l'étal ne paient pas ;
@@ -144,7 +144,7 @@ for (const vue of VUES) {
     const t = await tresor(page);
     check(t.achats === 1 && t.total === 300 - prix(id) && t.owned[id] !== undefined, `${vue[0]} boutique : deux touchers sur une tuile l'achètent (${t.achats} achat, ${t.total} étoiles${parle ? ", la mascotte disait encore le prix" : ""})`);
     if (vue === V1280) check(parle, "boutique : le second toucher est venu pendant que la mascotte disait le prix");
-    if (vue === V1280) check(new RegExp(`Si tu es d'accord, touche-la encore, ou touche la coche verte\\.`).test(await said(page)), "boutique : la mascotte dit qu'on peut toucher encore la créature");
+    if (vue === V1280) check(new RegExp(`Si tu es d'accord, touche encore son image, ou la coche verte\\.`).test(await said(page)), "boutique : la mascotte dit qu'on peut toucher encore la créature");
     await shot(page, vue, "05-boutique-apres-achat", 200);
     await context.close();
   }
@@ -205,15 +205,15 @@ for (const vue of VUES) {
     check(t.owned[id] === true && t.total === 10 && t.arcBrillees === 1, `boutique : la seule coche est celle de l'étoile arc-en-ciel : deux touchers la donnent (${t.arcBrillees} étoile arc-en-ciel, ${t.total} étoiles de mer)`);
     await context.close();
   }
-  // les deux coches : deux touchers paient en étoiles de mer, l'étoile arc-en-ciel reste
+  // les deux coches : le second toucher redit la phrase, rien n'est payé ; la coche choisie paie
   {
     const id = lagon[0];
     const { context, page } = await ouvrir(vue, { etat: [owned(lagon.slice(0, 3)), etoiles(briller(id) + 20, { arcEnCiel: 5 })], reglages: { boutiqueRythme: "libre" } });
     await boutique(page); await tap(page, tuile(id)); await page.waitForTimeout(700);
     await shot(page, vue, "08-boutique-deux-coches", 0);
-    await tap(page, tuile(id)); await fini(page); await page.waitForTimeout(400);
-    const t = await tresor(page);
-    check(t.owned[id] === true && t.total === 20 && t.arcBrillees === 0, `boutique : les deux coches, deux touchers paient en étoiles de mer (${t.total} restantes, ${t.arcBrillees} étoile arc-en-ciel donnée)`);
+    await saidReset(page); await tap(page, tuile(id)); await page.waitForTimeout(900);
+    const t = await tresor(page), redit = await said(page);
+    check(t.owned[id] === false && t.total === briller(id) + 20 && t.arcBrillees === 0 && /Touche la coche de l'étoile que tu veux donner/.test(redit), `boutique : les deux coches, le second toucher redit la phrase et ne paie rien (${t.total} étoiles, ${t.arcBrillees} étoile arc-en-ciel donnée ; « ${redit.slice(-60)} »)`);
     await context.close();
   }
 }
@@ -289,13 +289,14 @@ async function seanceLibre(page, vue, n, { nom = null, avant = null } = {}) {
   await deuxFois(page, '.choix-ex[data-key="additions"]', 400); await page.waitForSelector(".choix-tuile", { timeout: 15000 }); await page.waitForTimeout(500);
   await deuxFois(page, '.choix-tuile[data-key="1"]', 400); await page.waitForSelector(".cran", { timeout: 15000 }); await page.waitForTimeout(700);
   if (nom) await shot(page, vue, `${nom}-selecteur-libre`, 0);
+  const selecteur = await said(page), vagues = await page.$$eval(".cran", (l) => l.map((e) => e.dataset.sprite));
   await deuxFois(page, '.cran[data-cran="conseille"]', 250); await page.waitForFunction(() => !document.querySelector(".cran"), null, { timeout: 5000 });
   if (avant) await page.evaluate(avant);
   await repondre(page, n);
   if (nom) await shot(page, vue, `${nom}-libre-etoiles`, 900);
   const r = await page.evaluate(() => ({ total: window.__app.rewards.total, rec: { ...window.__app.free.rec } }));
   await tap(page, ".homekey"); await page.waitForTimeout(1200);
-  return { ...r, intro };
+  return { ...r, intro, selecteur, vagues };
 }
 {
   // trois séances libres de suite : 10 bonnes réponses chacune ; 70 %, 50 %, 30 % au cran conseillé : 7, 5 et 3 étoiles
@@ -303,6 +304,8 @@ async function seanceLibre(page, vue, n, { nom = null, avant = null } = {}) {
     const { context, page } = await ouvrir(vue, { seances: [seanceDuJour()], reglages: { echauffement: false } });
     const a = await seanceLibre(page, vue, 10, { nom: "10" });
     check(a.intro.includes(T.libreEtoiles) && !a.intro.includes(T.libre), `${vue[0]} « Encore ! » : « ${T.libreEtoiles} », plus « ${T.libre} »`);
+    check(a.selecteur.includes(T.selecteurValiderLibre) && !a.selecteur.includes(T.selecteurValider), `${vue[0]} sélecteur du libre : « ${T.selecteurValiderLibre} »`);
+    check(a.vagues.length === 4 && a.vagues.every((s) => s.startsWith("cran.libre.")), `${vue[0]} sélecteur du libre : les vagues sans étoiles (${a.vagues.join(", ")})`);
     check(a.total === 7 && a.rec.etoiles === 7 && JSON.stringify(a.rec.taux) === "[0.7]", `${vue[0]} 1re séance libre du jour : 10 bonnes réponses, 7 étoiles (70 %) (${a.total} ; taux ${JSON.stringify(a.rec.taux)})`);
     if (vue !== V1280) { await context.close(); continue; }
     const b = await seanceLibre(page, vue, 10);

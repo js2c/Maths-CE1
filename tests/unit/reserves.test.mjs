@@ -154,7 +154,7 @@ test("la boutique, une créature du récif : les phrases courtes, avec et sans �
   assert.equal(t(crabe, 260, { dispo: 4, libres: 1 }), "C'est le crabe ! Il est déjà dans ton récif. Pour le faire briller : 150 étoiles, ou une étoile arc-en-ciel. Touche la coche de l'étoile que tu veux donner.");
   // (relecture du lot, constat 3 : sans assez d'étoiles de mer, seule l'étoile arc-en-ciel est dite)
   assert.equal(t(crabe, 60, { dispo: 4, libres: 1 }), `C'est le crabe ! Il est déjà dans ton récif. Pour le faire briller : une étoile arc-en-ciel. ${B2.daccord}`);
-  assert.equal(t(crevette, 260, { dispo: 2, libres: 0 }), "C'est la crevette ! Elle est déjà dans ton récif. Pour la faire briller : 150 étoiles. Tes étoiles arc-en-ciel sont gardées pour les nouvelles zones. Si tu es d'accord, touche-la encore, ou touche la coche verte.");
+  assert.equal(t(crevette, 260, { dispo: 2, libres: 0 }), "C'est la crevette ! Elle est déjà dans ton récif. Pour la faire briller : 150 étoiles. Tes étoiles arc-en-ciel sont gardées pour les nouvelles zones. Si tu es d'accord, touche encore son image, ou la coche verte.");
   assert.equal(t(crevette, 58, { dispo: 1, libres: 0 }), `C'est la crevette ! Elle est déjà dans ton récif. Pour la faire briller : 150 étoiles. ${B2.arcGardeeUne} Il te manque 92 étoiles.`);
   assert.equal(t(crabe, 260, { dispo: 0, libres: 0 }), `C'est le crabe ! Il est déjà dans ton récif. Pour le faire briller : 150 étoiles. ${B2.daccord}`);
   // chaque créature a son genre ; chaque phrase, à chaque niveau de prix, est dans l'inventaire

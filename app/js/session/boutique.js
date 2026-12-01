@@ -15,9 +15,9 @@
 //    2026, fiche 26 : DEUX TOUCHERS SUR UNE TUILE ACHÈTENT, sans garde-fou.) Toucher encore la tuile choisie revient à toucher
 //    la coche, même si la mascotte n'a pas fini de dire le prix : seulement si la coche est là (assez d'étoiles, une créature à
 //    vendre ou à faire briller) ; sinon, il redit ce que c'est, comme avant (« Il te manque N étoiles. », pas encore arrivée,
-//    légendaire, zone fermée). Quand les deux coches sont là (les étoiles de mer et l'étoile arc-en-ciel), c'est celle des
-//    étoiles de mer (choix de la session : « assez d'étoiles », et l'étoile arc-en-ciel, plus rare, n'est donnée que par sa
-//    coche) ; quand seule celle de l'étoile arc-en-ciel est là, c'est elle. Un second toucher moins de `toucher.rebondMs` après
+//    légendaire, zone fermée). Quand les deux coches sont là (les étoiles de mer et l'étoile arc-en-ciel), il redit aussi : la
+//    mascotte demande de choisir l'étoile qu'on donne (relecture indépendante du lot, constat 3) ; quand seule celle de l'étoile
+//    arc-en-ciel est là, c'est elle. Un second toucher moins de `toucher.rebondMs` après
 //    le premier (le doigt qui rebondit) est ignoré ; un troisième toucher rapide n'achète rien : l'achat verrouille la vitrine ;
 //  - l'achat (rewards.acheter) est ENREGISTRÉ AVANT l'animation, en une seule écriture : les étoiles volent du compteur à la
 //    créature, le compteur descend avec elles ; la créature sort de la vitrine, grandit au milieu dans une gerbe d'étincelles,
@@ -286,7 +286,7 @@ export class Boutique {
     if (this.sel === b) {
       if (maintenant - (this.tSel ?? -Infinity) < (app.toucher?.rebondMs ?? 60)) return;
       const vue = (k) => k.style.visibility === "visible", mer = vue(this.conf[1]), arc = vue(this.conf[2]);
-      if (mer || arc) { this.tSel = maintenant; this.parTuile = true; return this.acheter(!mer); }
+      if (mer !== arc) { this.tSel = maintenant; this.parTuile = true; return this.acheter(arc); }
     }
     this.tSel = maintenant;
     if (this.aVoir.has(c.id)) { this.aVoir.delete(c.id); rewards.voir(c.id); b.classList.remove("nouvelle"); }

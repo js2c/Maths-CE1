@@ -13,9 +13,10 @@
 // pas pour un toucher), le second sur la même vague la valide, et la séance démarre, comme avec la coche ; aussi quand l'exercice a
 // été choisi (« choisir », « Encore ! », « À toi ! »). La règle est celle des écrans de choix (session/selection.js, `Selection` :
 // un second toucher moins de `toucher.rebondMs` après le premier, le doigt qui rebondit, est ignoré). La consigne le dit
-// (textes.json, `selecteurValider`). L'entraînement libre qui rapporte des étoiles (réglage du parent, session/libre-etoiles.js)
-// montre les vagues avec leurs étoiles (les étoiles de chaque cran, en proportion) et dit « Plus c'est dur, plus tu gagnes
-// d'étoiles ! », mais pas leur nombre : il est réduit par le taux du palier, dont on ne parle pas à l'enfant.
+// (textes.json, `selecteurValider` ; dans l'entraînement libre, `selecteurValiderLibre` : « je te dis ce que c'est »). L'entraînement
+// libre qui rapporte des étoiles (réglage du parent, session/libre-etoiles.js) dit « Plus c'est dur, plus tu gagnes d'étoiles ! »,
+// mais ses vagues n'ont pas d'étoiles et une vague touchée ne dit pas leur nombre : il est réduit par le taux du palier, dont on ne
+// parle pas à l'enfant (relecture indépendante du lot, constats 7 et 8 : des étoiles entières sur les vagues annonçaient un gain faux).
 import * as R from "../art/runtime.js";
 import { CRANS } from "./session.js";
 import { onBrief, pop, spriteBox } from "../engine/ui.js";
@@ -43,15 +44,15 @@ export async function chooseCran(app, { allowed = CRANS, stars = true, attenteS 
   const ci = allowed.indexOf("conseille");
   if (ci >= 0) { const G = 252; els.push(spriteBox(app, { x: xOf(ci) - G / 2, y: CRAN_ROW.y - G / 2, w: G, h: G, cls: `hud cran-glow ${cls}`, still: true, paint: (ctx) => sprites.draw(ctx, "cran.lueur", 0, G / 2, G / 2) })); }
   const bubbles = allowed.map((name, i) => {
-    const lv = CRANS.indexOf(name), sprite = stars || libre ? `cran.${lv}` : `cran.libre.${lv}`, H = CRAN_BOX / 2;
+    const lv = CRANS.indexOf(name), sprite = stars ? `cran.${lv}` : `cran.libre.${lv}`, H = CRAN_BOX / 2;
     const b = spriteBox(app, { x: xOf(i) - H, y: CRAN_ROW.y - H, w: CRAN_BOX, h: CRAN_BOX, cls: `bubble cran ${cls}`, label: name, paint: (ctx, px) => { sprites.draw(ctx, sprite, 0, H, H); if (name === cur) { ctx.setTransform(px, 0, 0, px, 0, 0); R.drawRing(ctx, H, H, 104, "#ffd23a"); } } });
-    b.dataset.cran = name; els.push(b); return b;
+    b.dataset.cran = name; b.dataset.sprite = sprite; els.push(b); return b;
   });
   const check = spriteBox(app, { x: CHECK_AT[0] - 80, y: CHECK_AT[1] - 80, w: 160, h: 160, cls: `bubble check cran-ok ${cls}`, label: "valider", paint: (ctx) => sprites.draw(ctx, "valider", 0, 80, 80) });
   els.push(check);
   const show = () => bubbles.forEach((b) => { b.classList.toggle("chosen", b.dataset.cran === cur); b.repaint(); });
   show();
-  voice.stop(); voice.say(`${stars || libre ? text.data.selecteur : text.data.selecteurLibre} ${text.data.selecteurValider}`, { instruction: true });
+  voice.stop(); voice.say(`${stars || libre ? text.data.selecteur : text.data.selecteurLibre} ${stars ? text.data.selecteurValider : text.data.selecteurValiderLibre}`, { instruction: true });
   const said = (name) => (stars && !libre ? text.data.cran[name] : text.data.cranLibre[name]);
   const sel = new Selection({ rebondMs: app.toucher?.rebondMs ?? 60, rapideMs: app.toucher?.doubleRapideMs ?? 600 });
   const name = await new Promise((res) => {

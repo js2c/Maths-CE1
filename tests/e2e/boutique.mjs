@@ -115,7 +115,7 @@ for (const vue of VUES) {
       const [cx, ok] = await confVisible(page), t = await page.locator(tuile(aVendre[0])).boundingBox(), c = await page.locator(".boutique-conf.coche").boundingBox();
       check(cx && ok && c.y > t.y + t.height - 4, "à vendre, assez d'étoiles : la croix et la coche sous la tuile");
       check(c.width >= 64 && c.height >= 64, `la coche fait au moins 64 px (${Math.round(c.width)})`);
-      check(new RegExp(`C'est .* ! Pour l'avoir, il faut ${prix(aVendre[0])} étoiles\\. Si tu es d'accord, touche-la encore, ou touche la coche verte\\.`).test(await said(page)), `la mascotte dit le prix (${await said(page)})`);
+      check(new RegExp(`C'est .* ! Pour l'avoir, il faut ${prix(aVendre[0])} étoiles\\. Si tu es d'accord, touche encore son image, ou la coche verte\\.`).test(await said(page)), `la mascotte dit le prix (${await said(page)})`);
     }
     // (lot « Double toucher qui valide… », fiche 26 : un deuxième toucher sur la même tuile achète désormais ; vérifié par
     // tests/e2e/double-toucher.mjs)

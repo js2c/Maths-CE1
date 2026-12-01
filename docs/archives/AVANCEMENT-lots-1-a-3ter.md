@@ -981,3 +981,8 @@ Spécification : `docs/SPEC.md`, « Ergonomie et voix (lot 1 bis) » ; prompt : 
 
 - Branche `claude/vibrant-ride-i3za2a`, partie de `main` (e37af2bd).
 - **Terminé le 8 novembre 2026** : tout est fait (PR #79) : l'outil des boutons et leur branchement, les prompts des boutons restants, la mascotte du récif (boucle d'images, mesure), la phrase de l'arc-en-ciel, les étoiles, la recette sur le banc et la relecture (`tests/recette-fonctionnelle/out-nouveaux-boutons/`).
+
+### Reprise du lot « Double toucher qui valide, étoiles après la séance du jour » (fiche 26)
+
+- Branche `claude/admiring-planck-qni026`, partie de `main` (f0860f4c, après la PR #80).
+- **Terminé le 1er décembre 2026** : tout est fait (PR #81) : le double toucher (sélecteur, boutique, faire briller, rebond de « passer l'échauffement »), les étoiles de l'entraînement libre (paliers, réglage, historique), la simulation (`tests/sim-libre.mjs`), les documents, la recette sur le banc et la relecture indépendante avec ses corrections (`tests/recette-fonctionnelle/out-double-toucher/`).

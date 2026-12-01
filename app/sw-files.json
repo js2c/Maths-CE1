@@ -1,8 +1,8 @@
 {
- "version": "1075464368e8",
+ "version": "d2328c6fa12d",
  "octets": {
-  "1": 136994335,
-  "2": 152232115
+  "1": 137009336,
+  "2": 152247116
  },
  "files": [
   "./",
@@ -13289,6 +13289,7 @@
   "js/session/instantane.js",
   "js/session/legend.js",
   "js/session/lessons.js",
+  "js/session/libre-etoiles.js",
   "js/session/notion.js",
   "js/session/reef.js",
   "js/session/reserves.js",

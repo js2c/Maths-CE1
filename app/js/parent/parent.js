@@ -18,6 +18,7 @@ import { avisStockage } from "../engine/stockage.js";
 import { familyKnown, markFamilyKnown, setCalcLevel, setEtalLevel, setLineLevel, setMultLevel, setProblemesLevel, setVoiliersLevel } from "./depart.js";
 import { recommendedMult } from "../modules/mult/runner.js";
 import { auNiveau, niveauPrix } from "../session/rewards.js";
+import { reglageLibre, tauxEcrits } from "../session/libre-etoiles.js";
 
 // ---------------------------------------------------------------- petits outils du DOM
 function h(tag, attrs = {}, ...kids) {
@@ -268,6 +269,7 @@ export class ParentSpace {
     const cartes = (x.cartes ?? []).map((id) => this.cartes.cartes.find((c) => c.id === id)?.nom ?? id);
     det.append(h("div", { class: "pa-facts" },
       h("span", {}, "De ", h("b", {}, D.fmtTime(x.debut)), " à ", h("b", {}, x.fin ? D.fmtTime(x.fin) : "—")),
+      x.libre && !x.leconChoisie && (x.etoilesLibre === "aucune" || x.taux?.length) && h("span", {}, "Étoiles de l'entraînement libre : ", h("b", {}, x.etoilesLibre === "aucune" ? "aucune (réglage « aucune »)" : `${plural(x.etoiles ?? 0, "étoile")} de mer pour ${plural(x.justes ?? 0, "bonne réponse", "bonnes réponses")} (${tauxEcrits(x.taux)} de ce qu'elles rapportent en séance${x.taux.length > 1 ? " : la partie a duré" : ""})`)),
       x.libre ? h("span", {}, "Entraînement libre : ", h("b", {}, this.exercicesLibres(x).join(", ") || "aucun exercice joué")) : h("span", {}, "Notion du jour : ", h("b", {}, `${this.c.modules[x.module]?.nom ?? `module ${x.module}`}${x.module === 2 && x.famille ? ` (famille « ${this.module2.familles.find((f) => f.id === x.famille)?.nom ?? x.famille} »)` : ""}${x.module === 3 && x.niveauCalcul ? ` (niveau ${x.niveauCalcul})` : ""}${x.module === 4 && x.niveauVoiliers ? ` (niveau ${x.niveauVoiliers})` : ""}${x.module === 6 && x.niveauEtal ? ` (niveau ${x.niveauEtal}${x.etalMeteo ? `, ${x.etalMeteo}` : ""})` : ""}${x.moduleImpose ? " · imposé par vous" : ""}`)),
       x.choix && h("span", {}, "Exercice choisi par l'enfant : ", h("b", {}, x.choix.module === 1 ? `ligne graduée, niveau ${x.choix.niveau}` : x.choix.module === 3 ? `calcul rapide, niveau ${x.choix.niveau}` : x.choix.module === 4 ? `les voiliers, niveau ${x.choix.niveau}` : x.choix.module === 5 ? `la multiplication, niveau ${x.choix.niveau}` : x.choix.module === 6 ? `l'étal du pêcheur, niveau ${x.choix.niveau}` : `additions, famille « ${this.module2.familles.find((f) => f.id === x.choix.famille)?.nom ?? x.choix.famille} »`)),
       x.echauffementPasse && h("span", {}, "Échauffement : ", h("b", {}, `passé par l'enfant après ${plural(x.echauffementPasse.apres, "question")}`)),
@@ -608,6 +610,17 @@ export class ParentSpace {
     this.store.setting("boutiquePrix", null).then((v) => paint(niveauPrix(B, v)?.id));
     return row("Prix de la boutique", "Plus l'enfant fait de séances dans la semaine, plus elle gagne d'étoiles\u00a0; les créatures, elles, arrivent toujours 2 par semaine. Choisissez les prix qui vont avec son nombre de séances\u00a0: chaque semaine, elle pourra acheter les nouvelles venues, sans tout acheter dès le lundi. Si elle a du mal, prenez plutôt le choix du dessous. Vous pouvez changer à tout moment\u00a0: ses étoiles restent, rien n'est perdu (cela vaut aussi en rythme libre).", grp, ok);
   }
+  // (lot « Double toucher qui valide, étoiles après la séance du jour », décisions du parent du 30 novembre 2026, fiche 26) les
+  // étoiles de l'entraînement libre après la séance du jour : « aucune » (la règle d'avant) ou « dégressif » (par défaut) ; les
+  // taux sont dans le contenu (cartes.json, libre), le parent choisit entre les deux, sans saisir de pourcentage
+  libreRow(row) {
+    const L = this.cartes.libre; if (!L?.taux?.length) return null;
+    const pct = (t) => `${Math.round(t * 100)} %`, deg = L.taux.map(pct).join(" · "), ok = h("span", { class: "pa-ok" });
+    const seg = h("div", { class: "pa-seg", role: "group", "aria-label": "étoiles après la séance du jour" }), paint = (v) => { for (const b of seg.children) b.setAttribute("aria-pressed", String(b.dataset.v === v)); };
+    for (const [v, t] of [["aucune", "aucune"], ["degressif", `dégressif ${deg}`]]) seg.append(h("button", { "data-v": v, onclick: async () => { await this.store.setSetting("etoilesLibre", v); paint(v); ok.textContent = "Enregistré : compte dès le prochain entraînement libre."; } }, t));
+    this.store.setting("etoilesLibre", null).then((v) => paint(reglageLibre(L, v)));
+    return row("Étoiles après la séance du jour", `Une fois la séance du jour faite, «\u00a0Encore\u00a0!\u00a0» peut rapporter des étoiles. Aucune\u00a0: il n'en rapporte pas (comme avant). Dégressif (par défaut)\u00a0: de moins en moins à chaque «\u00a0Encore\u00a0!\u00a0» du jour (de «\u00a0Encore\u00a0!\u00a0» au retour à l'accueil)\u00a0; pour 10 bonnes réponses au niveau conseillé, ${Math.round(L.taux[0] * 10)} étoiles la première fois, ${L.taux[1] !== undefined ? `${Math.round(L.taux[1] * 10)} la deuxième, ` : ""}puis ${Math.round(L.taux.at(-1) * 10)} (au lieu de 10 en séance)\u00a0; une partie de plus de ${L.palierMinutes ?? 10} minutes compte comme un «\u00a0Encore\u00a0!\u00a0» de plus. Jamais de coquillage ni de carte. Les créatures arrivent toujours au même rythme\u00a0: les étoiles en plus servent à les faire briller\u00a0; si son stock devient très grand, choisissez des prix plus hauts (réglage ci-dessus).`, seg, ok);
+  }
   // lot 3 (docs/SPEC-LOT3.md, section 4) : l'échauffement, oui ou non
   // lot « Problèmes » : l'étape « Problème du jour » (activée par défaut)
   problemeRow(row) {
@@ -692,7 +705,7 @@ export class ParentSpace {
     this.store.setting("dureeSeanceMin", this.seance.dureeMaxMin).then(paint);
     box.append(row("Durée maximale d'une séance", "Au bout de ce temps, l'application dit « à demain » (la dernière minute est gardée pour la récompense).", seg));
     // lot 2 : le sélecteur de difficulté (crans proposés à l'enfant), le défi record, le point de départ
-    box.append(...[this.moduleRow(row), this.sonRow(row), this.cransRow(row), this.echauffementRow(row), this.defiRow(row), this.problemeRow(row), this.rythmeRow(row), this.prixRow(row), this.departRow(row)].filter(Boolean));
+    box.append(...[this.moduleRow(row), this.sonRow(row), this.cransRow(row), this.echauffementRow(row), this.defiRow(row), this.problemeRow(row), this.rythmeRow(row), this.prixRow(row), this.libreRow(row), this.departRow(row)].filter(Boolean));
     // le code
     box.append(row("Code parent", "Le code à 4 chiffres qui ouvre cet espace.", h("button", { class: "pa-btn", onclick: () => { this.root.replaceChildren(h("div", { class: "pa-veil" })); this.app.stage.paused = false; this.gate("choisir"); } }, "Changer le code")));
     // le stockage persistant

@@ -229,7 +229,9 @@ for (const T of TAILLES) {
   await shot(page, "18c-parent-point-de-depart", T);
   check(!errors.length, `aucune erreur (${errors.join(" | ")})`); await context.close();
 }
-// 8. l'entraînement libre (« Encore ! ») : les voiliers au niveau choisi, sans étoiles ; la maison les quitte, le lagon revient
+// 8. l'entraînement libre (« Encore ! ») : les voiliers au niveau choisi ; la maison les quitte, le lagon revient (lot « Double toucher… »,
+// fiche 26 : il rapporte 70 % des étoiles la première fois du jour ; ici au cran « plus facile », 0,35 étoile par bonne réponse :
+// une réponse ne fait pas encore une étoile entière)
 {
   const T = TAILLES[0];
   const { page, context, errors } = await open("", T, async () => { const n = Date.now(); await window.__app.store.add("seances", { debut: Math.max(n - 600000, new Date(n).setHours(0, 0, 0, 0)), fin: n, terminee: true, module: 1, etapes: [] }); });
@@ -246,7 +248,7 @@ for (const T of TAILLES) {
   const etoiles0 = await page.evaluate(() => window.__app.rewards.total);
   await deposer(page, q.k); await waitBoat(page);
   const libre = await page.evaluate(async () => { const r = (await window.__app.store.all("reponses")).filter((x) => x.module === 4); return { libre: r.every((x) => x.libre), n: r.length, etoiles: window.__app.rewards.total }; });
-  check(libre.n >= 1 && libre.libre && libre.etoiles === etoiles0, `entraînement libre : réponses marquées « libre », sans étoiles (${JSON.stringify(libre)})`);
+  check(libre.n >= 1 && libre.libre && libre.etoiles === etoiles0, `entraînement libre : réponses marquées « libre » ; une réponse au cran « plus facile » ne fait pas encore une étoile entière (${JSON.stringify(libre)})`);
   await shot(page, "19-encore-voiliers", T);
   await page.tap(".session-home", { force: true }); await page.waitForTimeout(1200);
   const apres = await page.evaluate(() => ({ canvas: document.querySelectorAll("canvas.voiliers").length, scene: !!window.__app.voiliers.api, again: !!document.querySelector(".again") }));

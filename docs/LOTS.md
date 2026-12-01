@@ -75,7 +75,7 @@ Les lots portent un nom, pas un numéro : les numéros 1 à 3 ter désignent dé
 **Puis (décisions du parent du 7 novembre 2026) : le lot « Nouveaux boutons, mascotte du récif et étoiles »** (fiche 25) : les 13 images de boutons générées par le parent (Nano Banana) remplacent les tuiles des exercices, les galets de l'accueil, les boutons du récif, de l'album, de la boutique et la maison ; la mascotte vivante à la place de sa petite tête dans le récif ; la phrase de la réserve arc-en-ciel vide quand toutes les zones sont ouvertes ; les étoiles arc-en-ciel et de diamant qui se distinguent en petit. **État : fait** (PR #79 ; 1 phrase à fabriquer ; la boucle de la mascotte gardée au lieu de la vidéo, mesure à l'appui ; un défaut ancien trouvé par la recette et corrigé : la correction qui parlait encore après « passer l'échauffement »).
 
 
-**Puis (décisions du parent des 27 et 30 novembre 2026) : le lot « Double toucher qui valide, étoiles après la séance du jour »** (fiche 26) : sur les écrans de choix, deux touchers valent la coche verte, boutique comprise ; l'entraînement libre rapporte des étoiles, de façon dégressive, réglable par le parent. **État : à faire.**
+**Puis (décisions du parent des 27 et 30 novembre 2026) : le lot « Double toucher qui valide, étoiles après la séance du jour »** (fiche 26) : sur les écrans de choix, deux touchers valent la coche verte, boutique comprise ; l'entraînement libre rapporte des étoiles, de façon dégressive, réglable par le parent. **État : fait** (PR #81 ; 5 phrases à fabriquer).
 
 **Pourquoi cet ordre.**
 

@@ -6,7 +6,8 @@ import { Store } from "../app/js/engine/store.js";
 import { rng } from "../app/js/engine/ocean.js";
 import { makeEstimate, makeJump, makePlace, makeRead, makeWrite } from "../app/js/modules/numberline/generator.js";
 import { Module1Runner } from "../app/js/modules/numberline/runner.js";
-import { Session } from "../app/js/session/session.js";
+import { CRANS, Session } from "../app/js/session/session.js";
+import { palierLibre, tauxLibre } from "../app/js/session/libre-etoiles.js";
 import { runNotion } from "../app/js/session/notion.js";
 import { Rewards, goldenStar } from "../app/js/session/rewards.js";
 import { drawSurprise, previousSession } from "../app/js/session/surprise.js";
@@ -98,11 +99,17 @@ const T = { achat: 24000, achatCorrige: 40000, achatManque: 46000, achatRendre: 
 export const EFFET_CRAN = { facile: 0.1, conseille: 0, dur: -0.08, tresdur: -0.15 };
 // `horloge` (lot 3, tools/sauvegarde-test.mjs) : pendant la simulation, Date.now() donne l'heure simulée (le moteur la
 // prend à plusieurs endroits : réponses, obtention d'un niveau…) ; le résultat garde la base (`out.store`)
-export async function simulate({ profil, jours, seed = 1, zonesPretes = true, choix = null, cran = null, horloge = false, rythme = null, prix = null, boutique = null, arcBriller = "zones" }) {
+export async function simulate({ profil, jours, seed = 1, zonesPretes = true, choix = null, cran = null, horloge = false, rythme = null, prix = null, boutique = null, arcBriller = "zones", libreMin = 0, reglageLibre = "degressif" }) {
   const realNow = Date.now;
-  try { return await simulate0({ profil, jours, seed, zonesPretes, choix, cran, horloge, rythme, prix, boutique, arcBriller }); } finally { Date.now = realNow; }
+  try { return await simulate0({ profil, jours, seed, zonesPretes, choix, cran, horloge, rythme, prix, boutique, arcBriller, libreMin, reglageLibre }); } finally { Date.now = realNow; }
 }
-async function simulate0({ profil, jours, seed, zonesPretes, choix, cran, horloge, rythme, prix, boutique, arcBriller }) {
+// (lot « Double toucher qui valide, étoiles après la séance du jour », fiche 26) `libreMin` : les minutes d'entraînement libre après
+// chaque séance terminée (une séance libre, du choix d'un exercice au retour à l'accueil) ; `reglageLibre` : le réglage du parent
+// (« degressif » ou « aucune »). L'entraînement libre n'est pas joué question par question : il rapporte, par les règles de
+// l'application (session/libre-etoiles.js, rewards.addLibre), les étoiles d'autant de questions qu'en pose la séance du jour dans le
+// même temps, réussies au taux de la séance, au cran de la séance (sans erreur corrigée : un peu moins que la réalité) ; puis
+// l'enfant passe à la boutique, comme à la récompense. Ses réponses ne comptent pas pour la progression (simulée par la séance).
+async function simulate0({ profil, jours, seed, zonesPretes, choix, cran, horloge, rythme, prix, boutique, arcBriller, libreMin = 0, reglageLibre = "degressif" }) {
   JUSTES.clear();
   // (lot « La boutique du récif » : zonesPretes « dates » : le contenu du grand large arrive le 1er février 2027, celui des
   // abysses le 26 avril 2027, comme le prévoit la SPEC, section 10 : le calibrage de la boutique, art/boutique/README.md)
@@ -124,6 +131,25 @@ async function simulate0({ profil, jours, seed, zonesPretes, choix, cran, horlog
     t = day.getTime() + 18 * 3600000;
     for (const [z, d] of Object.entries(PRET)) if (t >= d) for (const c of cartes.cartes) if (c.zone === z) { c.illustration ??= `fictif/${c.id}.webp`; c.anecdote ??= "Anecdote fictive."; }
     const log = { n: i + 1, date: day.toLocaleDateString("fr-FR"), faits: [], ligne: [], lecons: [], nsp: 0, descentes: 0, nouveaux: 0 };
+    // la boutique : l'enfant y achète comme dans la simulation de la maquette (art/boutique/outils/simulation.mjs) : une créature
+    // tirée au hasard dans la vitrine, achetée dès qu'elle a assez, sinon elle économise ; quand la vitrine n'a plus de créature
+    // nouvelle, elle fait briller la moins chère ; (lot « Réserves d'étoiles… ») d'abord les étoiles arc-en-ciel qu'elle peut
+    // dépenser : chacune fait briller une créature du récif (les rares d'abord : les plus chères en étoiles de mer)
+    const vendre = () => [...rewards.vitrine(t)].filter(([, e]) => e === "vendre").map(([id]) => id);
+    const acheterTout = async () => {
+      while (arcBriller !== "aucun" && rewards.arcPourBriller > 0) {
+        const ternes = cartes.cartes.filter((c) => rewards.owned[c.id] && !rewards.owned[c.id].brillante && c.rarete !== "legendaire").sort((a, b) => (a.rarete === "rare" ? 0 : 1) - (b.rarete === "rare" ? 0 : 1));
+        if (!ternes.length) break;
+        const g = rewards.acheter(ternes[0].id, t, R, { arc: true }); if (!g) break; await g.ecrit; log.achats.push(`${ternes[0].id}(briller arc)`);
+      }
+      for (;;) {
+        const v = vendre();
+        if (v.length) { const w = v[Math.floor(R() * v.length)], k = rewards.cout(w, "vendre"); if (rewards.total >= k) { const g = rewards.acheter(w, t, R); await g.ecrit; log.achats.push(`${w}${g.brillante ? "(brillante)" : ""}`); continue; } break; }
+        const ternes = cartes.cartes.filter((c) => rewards.owned[c.id] && !rewards.owned[c.id].brillante && c.rarete !== "legendaire").sort((a, b) => rewards.cout(a.id, "terne") - rewards.cout(b.id, "terne"));
+        if (ternes.length && rewards.total >= rewards.cout(ternes[0].id, "terne")) { const g = rewards.acheter(ternes[0].id, t, R); await g.ecrit; log.achats.push(`${ternes[0].id}(briller)`); continue; }
+        break;
+      }
+    };
     const warmScreen = { show() {}, keys() {}, leave() {}, ask: async (q) => {
       const trou = q.forme && q.forme !== "directe", ok = q.base ? true : R() < pFait(P, q) * (trou ? P.trou : 1); const ms = q.base ? P.baseMs + R() * 1000 : ok ? msFait(P, q) * (0.7 + R() * 0.6) : 9000; if (!q.base) noteFait(q, ok);
       const nsp = !ok && R() < P.nsp; if (nsp) log.nsp++;
@@ -298,26 +324,25 @@ async function simulate0({ profil, jours, seed, zonesPretes, choix, cran, horlog
         await rewards.collectFree();
         const z = await rewards.openZone(t, R); if (z) { log.zones.push(z.id); if (z.habitant) log.cartes.push(`${z.habitant.carte.id}(premier habitant)`); }
         if (rewards.goldenCard(t)) { const g = await rewards.openGolden(R, t); log.cartes.push(`${g.carte.id}(diamant)`); }
-        const vendre = () => [...rewards.vitrine(t)].filter(([, e]) => e === "vendre").map(([id]) => id);
         log.vitrineVide = !vendre().length;
-        // (lot « Réserves d'étoiles… ») d'abord les étoiles arc-en-ciel qu'elle peut dépenser : chacune fait briller une créature du
-        // récif (les rares d'abord : les plus chères en étoiles de mer)
-        while (arcBriller !== "aucun" && rewards.arcPourBriller > 0) {
-          const ternes = cartes.cartes.filter((c) => rewards.owned[c.id] && !rewards.owned[c.id].brillante && c.rarete !== "legendaire").sort((a, b) => (a.rarete === "rare" ? 0 : 1) - (b.rarete === "rare" ? 0 : 1));
-          if (!ternes.length) break;
-          const g = rewards.acheter(ternes[0].id, t, R, { arc: true }); if (!g) break; await g.ecrit; log.achats.push(`${ternes[0].id}(briller arc)`);
-        }
-        for (;;) {
-          const v = vendre();
-          if (v.length) { const w = v[Math.floor(R() * v.length)], k = rewards.cout(w, "vendre"); if (rewards.total >= k) { const g = rewards.acheter(w, t, R); await g.ecrit; log.achats.push(`${w}${g.brillante ? "(brillante)" : ""}`); continue; } break; }
-          const ternes = cartes.cartes.filter((c) => rewards.owned[c.id] && !rewards.owned[c.id].brillante && c.rarete !== "legendaire").sort((a, b) => rewards.cout(a.id, "terne") - rewards.cout(b.id, "terne"));
-          if (ternes.length && rewards.total >= rewards.cout(ternes[0].id, "terne")) { const g = rewards.acheter(ternes[0].id, t, R); await g.ecrit; log.achats.push(`${ternes[0].id}(briller)`); continue; }
-          break;
-        }
+        await acheterTout();
         log.reserve = rewards.total; },
     } });
     const rec = await s.run();
+    // (fiche 26) l'entraînement libre après la séance terminée, puis la boutique
+    log.libre = 0;
+    if (libreMin > 0 && reglageLibre !== "aucune" && rec.terminee) {
+      const L = cartes.libre, qpm = (rec.questions ?? 0) / Math.max(1, (rec.dureeS ?? 600) / 60), mult = seance.selecteur.multiplicateurs[CRANS.indexOf(rec.cran ?? "conseille")] ?? 1;
+      const nq = Math.round(qpm * libreMin);
+      for (let k = 0; k < nq; k++) {
+        const taux = tauxLibre(L, palierLibre(L, 0, (k / qpm) * 60000), { reglage: reglageLibre });
+        if (R() < (rec.reussite ?? 0.8)) log.libre += await rewards.addLibre(mult * taux);
+      }
+      await acheterTout(); log.reserve = rewards.total;
+    }
     Object.assign(log, { cran: rec.cran, cranDepart: rec.cranDepart, reussite: rec.reussite, questions: rec.questions, etoiles: rec.etoiles, duree: Math.round(rec.dureeS / 60 * 10) / 10, arc: rec.arcEnCiel ?? 0, reste: rewards.total, nbCartes: rewards.count, brillantes: Object.values(rewards.owned).filter((o) => o.brillante).length, legendaires: cartes.cartes.filter((c) => c.rarete === "legendaire" && rewards.owned[c.id]).length, ouvertes: [...rewards.zones.ouvertes], doreesDispo: rewards.doreesDispo, arcDispo: rewards.arcDispo, arcGagnees: rewards.st.arcEnCiel ?? 0, arcBrillees: rewards.st.arcBrillees ?? 0, arcZones: rewards.st.arcDepensees ?? 0, doreesGagnees: rewards.st.dorees ?? 0, doreesDepensees: rewards.st.doreesDepensees ?? 0 });
+    // (fiche 26) les créatures hors légendaires dans le récif, et celles qui brillent
+    { const HL = cartes.cartes.filter((c) => c.rarete !== "legendaire"); log.nbHL = HL.filter((c) => rewards.owned[c.id]).length; log.brillantesHL = HL.filter((c) => rewards.owned[c.id]?.brillante).length; log.nbHLTotal = HL.length; }
     log.defiSaute = rec.etapes.find((e) => e.id === "defi")?.sautee ?? null;
     { const e = rec.etapes.find((x) => x.id === "probleme"); log.problemeSaute = e?.sautee ?? null; log.problemeS = e?.dureeS ?? null; log.notionS2 = rec.etapes.find((x) => x.id === "notion")?.dureeS ?? null; }
     const fam = await store.get("niveaux", 2); log.fOuvertes = [...(fam?.ouvertes ?? [])]; log.fAcquises = [...(fam?.acquises ?? [])]; log.fTrou = [...(fam?.trou ?? [])]; log.fDepassees = (fam?.depassees ?? []).map((d) => d.famille);

@@ -9,6 +9,12 @@
   "reserves": {"arcDitMax": 50, "diamantDitMax": 15},
   "serie": {"bonusChaque": 3, "bonus": 5, "coquillageChaque": 10, "coquillageEtoiles": 20},
   "semaine": {"seances": 2, "semainesParDoree": 4},
+  "libre": {
+    "_doc": "Les étoiles de l'entraînement libre après la séance du jour (lot « Double toucher qui valide, étoiles après la séance du jour », décisions du parent des 27 et 30 novembre 2026, fiche 26 ; session/libre-etoiles.js). reglage : la valeur par défaut du réglage du parent « Étoiles après la séance du jour » (« degressif » ou « aucune », la règle d'avant). taux : la part des étoiles qu'une séance d'entraînement libre aurait rapportées en séance (seulement les bonnes réponses et les erreurs corrigées, multipliées par le cran choisi) : la 1re séance libre du jour, la 2e, puis la 3e et les suivantes (le dernier taux est le palier bas, sans plafond par jour). palierMinutes : une séance libre qui dure, sans retour à l'accueil, passe aussi au palier suivant toutes les palierMinutes minutes (la durée d'une séance du jour). Les fractions s'accumulent dans un compteur caché (recompenses, libreFrac) : aucune étoile perdue par arrondi.",
+    "reglage": "degressif",
+    "taux": [0.7, 0.5, 0.3],
+    "palierMinutes": 10
+  },
   "surprise": {"hasard": 0.25},
   "zones": [
     { "id": "lagon", "duLu": "du lagon", "nom": "Le lagon", "ouverte": true, "dos": "assets/cards/dos-lagon.webp", "dosLu": "Cette carte t'attend quelque part dans le lagon !" },

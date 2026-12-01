@@ -10,7 +10,7 @@
 //     série, l'ouverture d'une zone et son premier habitant, l'étoile et le coquillage de diamant ; l'album des légendaires ;
 //  6. l'espace parent ; la pause, avec le bouton de la boutique (depuis le lot « Correctifs du 5 novembre ») ;
 //  7. les situations à tenir : la coche touchée trois fois très vite (un seul achat), la page rechargée pendant le vol des
-//     étoiles (débitées une fois), toucher deux fois une tuile n'achète rien, la croix et un toucher ailleurs annulent, pas de
+//     étoiles (débitées une fois), la croix et un toucher ailleurs annulent, pas de
 //     coche sans assez d'étoiles, une sauvegarde d'avant la boutique.
 // Captures dans tests/e2e/out/boutique/ ; échoue si une vérification échoue ou si la page a une erreur.
 //   node tests/e2e/boutique.mjs [--out dossier] [--vite]   (--vite : seulement 1280 × 800)
@@ -115,12 +115,10 @@ for (const vue of VUES) {
       const [cx, ok] = await confVisible(page), t = await page.locator(tuile(aVendre[0])).boundingBox(), c = await page.locator(".boutique-conf.coche").boundingBox();
       check(cx && ok && c.y > t.y + t.height - 4, "à vendre, assez d'étoiles : la croix et la coche sous la tuile");
       check(c.width >= 64 && c.height >= 64, `la coche fait au moins 64 px (${Math.round(c.width)})`);
-      check(new RegExp(`C'est .* ! Pour l'avoir, il faut ${prix(aVendre[0])} étoiles\\. Si tu es d'accord, touche la coche verte\\.`).test(await said(page)), `la mascotte dit le prix (${await said(page)})`);
+      check(new RegExp(`C'est .* ! Pour l'avoir, il faut ${prix(aVendre[0])} étoiles\\. Si tu es d'accord, touche encore son image, ou la coche verte\\.`).test(await said(page)), `la mascotte dit le prix (${await said(page)})`);
     }
-    // un deuxième toucher sur la même tuile n'achète rien
-    const total0 = await page.evaluate(() => window.__app.rewards.total);
-    await tap(page, tuile(aVendre[0])); await page.waitForTimeout(700);
-    if (vue[0] === "1280") check((await page.evaluate(() => [window.__app.rewards.total, window.__app.rewards.achats.liste.length])).join() === `${total0},0`, "toucher deux fois une tuile n'achète rien");
+    // (lot « Double toucher qui valide… », fiche 26 : un deuxième toucher sur la même tuile achète désormais ; vérifié par
+    // tests/e2e/double-toucher.mjs)
     // (lot « Recette de l'enfant et nettoyage des couches », second passage de l'agent, constat 8) la tuile choisie, la mascotte
     // touchée redit le prix de la créature, pas la consigne générale
     if (vue[0] === "1280") { const [ins, der] = await page.evaluate(() => [window.__app.voice.instruction, window.__said.at(-1)]); check(ins === der && /il faut/.test(ins ?? ""), `tuile choisie : réécouter redit le prix (${ins})`); }

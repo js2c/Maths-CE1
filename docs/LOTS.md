@@ -77,6 +77,12 @@ Les lots portent un nom, pas un numéro : les numéros 1 à 3 ter désignent dé
 
 **Puis (décisions du parent des 27 et 30 novembre 2026) : le lot « Double toucher qui valide, étoiles après la séance du jour »** (fiche 26) : sur les écrans de choix, deux touchers valent la coche verte, boutique comprise ; l'entraînement libre rapporte des étoiles, de façon dégressive, réglable par le parent. **État : fait** (PR #81 ; 5 phrases à fabriquer).
 
+**Puis (demandes et décisions du parent des 2 et 3 décembre 2026) : le lot « Quitter, bas du cou et réglages de décembre »** (fiche 27) : un bouton « Quitter » à l'accueil ; le bas du cou de la mascotte, un fondu et des bulles (maquette validée : `docs/maquettes/mascotte-cou/`) ; trois crans de difficulté au lieu de quatre ; pas d'échauffement quand l'enfant a choisi l'exercice ; + 19, + 29 et − 9 au niveau 6 du calcul rapide ; « Il est brillant ! », la carte du crabe, les ardoises de l'étal, la plaque des problèmes. **État : à lancer.**
+
+**Puis (décision du parent du 3 décembre 2026) : le lot « Les fractions »** (fiche 28), avec un point d'arrêt « maquette », après le lot 27. **État : à lancer, après le lot 27.**
+
+**À faire par le parent, à part** (pas un lot) : les illustrations des 30 cartes du grand large et des abysses, et celle du crabe, avec les prompts de `docs/maquettes/cartes/PROMPTS.md` ; les 30 anecdotes (grand large avant début février 2027, abysses avant fin avril 2027 : une zone sans contenu ne s'ouvre pas).
+
 **Pourquoi cet ordre.**
 
 - Les correctifs de la confrontation avant les leçons et les sommes : ces lots s'appuient sur les règles du module 2 telles qu'elles seront écrites.
@@ -87,7 +93,6 @@ Les lots portent un nom, pas un numéro : les numéros 1 à 3 ter désignent dé
 
 **Pas encore dans la liste** (`docs/IDEES.md`, section 1) :
 
-- les fractions : plus tard (décision du parent du 6 octobre 2026), bien que le programme les attende au plus tard en période 2, c'est-à-dire avant les vacances de Noël ;
 - la pêche, suites et rangs ;
 - les bilans périodiques.
 
@@ -1477,3 +1482,157 @@ La même erreur deux fois dans une séance relance la leçon (une fois), comme p
 - des tests unitaires des paliers (70, 50, 30, les 10 minutes, le compteur de fractions, aucun bonus) et du réglage ;
 - un parcours `tests/e2e/double-toucher.mjs` pour chaque écran de choix recensé, dont la boutique. Il vérifie : achat en deux touchers, sans étoiles assez, troisième toucher rapide, et qu'aucune coche de réponse (pavé, étal) ne se valide par un double toucher ;
 - un parcours de l'entraînement libre après la séance du jour : trois séances libres de suite, et une séance libre de plus de 10 minutes, avec les étoiles comptées à chaque palier.
+
+### 27. Lot « Quitter, bas du cou et réglages de décembre »
+
+**Origine** : demandes et décisions du parent des 2 et 3 décembre 2026.
+
+**D'un seul tenant**, une seule demande de fusion, avec la recette sur le banc Android (profil `s5e`, et `petit-smartphone` pour les écrans touchés). **Pas de point d'arrêt « maquette »** : le bas du cou est validé (`docs/maquettes/mascotte-cou/`) ; le reste ne change que des règles. Les questions de la fiche ont chacune une valeur par défaut : la session applique le défaut, et la demande de fusion les rappelle. Les détails laissés à la session vont dans le journal et dans « Choix faits sans le parent ».
+
+**1. Un bouton « Quitter » à l'accueil.**
+- **Pourquoi** (constat du parent) : l'application est en plein écran (`app/manifest.webmanifest`, `"display": "fullscreen"`). Pour la quitter, il faut faire glisser depuis le bord pour faire apparaître la barre d'Android, puis revenir à l'écran d'accueil d'Android. Quelqu'un qui n'a pas l'habitude ne le sait pas.
+- **Où** : sur l'accueil, dans ses trois états (hors séance, après la séance du jour, en pause), et nulle part ailleurs. **Place proposée** : en haut à droite, sous les compteurs d'étoiles, à la taille du bouton de l'espace parent (108 px) ; c'est la place libre sur les captures en 1280 × 800. La session la vérifie en 1920 × 1200 et sur `petit-smartphone` (ni sur un galet, ni sur la bulle de la mascotte, ni sous les compteurs touchables).
+- **En deux touchers, comme les galets** : un premier toucher le sélectionne (l'entourage corail, qui suit son cercle) et la mascotte dit « Quitter. Touche encore pour fermer l'application. » ; un second toucher, ou deux touchers rapides, quitte ; un toucher ailleurs le désélectionne. **Pas d'appui long ni de cadenas** : il doit être évident pour un adulte qui découvre l'application. Une enfant qui quitte par erreur ne perd rien (ci-dessous).
+- **Ce que fait « quitter »** :
+  1. la mascotte dit « À bientôt ! » ;
+  2. tout est enregistré, comme quand l'application est tuée. Une séance en pause se reprend au lancement suivant, comme aujourd'hui après un rechargement (lot « Décisions sur les constats de l'agent ») ;
+  3. la musique et la voix s'arrêtent, les lecteurs de médias sont libérés ;
+  4. l'application appelle `window.close()`.
+- **Une limite technique, à vérifier sur la tablette** : aucune interface du navigateur ne garantit la fermeture d'une application web installée. La norme HTML et MDN permettent à un script de fermer une fenêtre dont l'historique ne compte qu'une page ; l'application n'en ajoute pas (ni `pushState` ni ancre : la session le vérifie et l'ajoute aux tests). La conception n'a trouvé aucune documentation sur le comportement de Chrome Android pour une application installée en plein écran. La session vérifie sur le banc que l'appel est fait et ce qu'il donne ; **le parent vérifie sur la tablette**.
+- **Si la fenêtre ne se ferme pas** (la page est encore visible 0,5 s après l'appel) : un écran « au revoir ». Le lagon figé et assombri, la lune, rien qui bouge (ni musique ni animation, pour la batterie). Pour l'adulte, un pictogramme du geste d'Android qui ramène à l'écran d'accueil (glisser depuis le bas de l'écran ; avec la barre à trois boutons, toucher le rond) et **une ligne écrite**, exception à « pas de texte à l'écran » parce qu'elle s'adresse à l'adulte : « Pour fermer, glisse depuis le bas de l'écran. ». Un toucher n'importe où ramène à l'accueil, tout réveillé (musique, voix). *Question au parent, défaut ci-dessus : cet écran et sa ligne écrite.*
+- **Le journal technique** note chaque « quitter » : fermé ou non. C'est ce qui dira si `window.close()` marche sur la tablette.
+- **L'image du bouton** : générée par le parent (prompt ci-dessous), déposée dans `art/boutons/sources/quitter.png`, ajoutée à `art/boutons/boutons.json`. En attendant, un dessin de l'atelier.
+
+```text
+Same style as the two attached button images: one round glossy glass button seen straight from the front, like a domed glass bubble set in a thick dark-grey ring (the same ring thickness, the same grey and the same thin black outline as in the attached images). The glass is a pale bluish white, with soft white reflections at the top left and a light rim reflection at the bottom right. Inside the glass, a small hand-drawn picture in a bold comic marker style: thick dark ink outlines, flat bright colours, one crisp shadow per shape, light from the top left, friendly and simple, like a French children's book.
+
+Inside the button: a small wooden door painted sea blue, half open, seen from the front, with a round brass handle; a bold red curved arrow comes out of the open doorway and points to the right, as a clear "exit" sign.
+
+The picture stays well inside the glass, never over the ring. The button is a perfect circle, centred, entirely visible, about 85 % of the width of the picture, with an even empty margin all around.
+
+Background: one flat uniform pure green (#00FF00) colour from edge to edge: no gradient, no texture, no shadow under the button, nothing else.
+
+Strictly no text, no letters, no numbers, no digits, no labels, no logo, no signature, no watermark.
+
+Square picture (1:1).
+```
+
+(Joindre, comme pour les autres boutons, `art/boutons/sources/02.jpg` et `art/boutons/sources/08.jpg` : `docs/maquettes/boutons/PROMPTS.md`, « Méthode ».)
+
+**2. Le bas du cou de la mascotte : un fondu et des bulles.**
+- **La maquette validée** : `docs/maquettes/mascotte-cou/`. Son `README.md` donne toutes les valeurs, et `04-fondu-bulles-14s.mp4` est la référence du mouvement. Le parent a choisi le fondu avec des bulles parmi huit habillages, puis l'a fait reprendre trois fois. Les bulles ne doivent jamais sembler tenues dans un rectangle : elles passent derrière la tête, partent parfois plus bas, s'écartent en montant, sont plus nombreuses en bas qu'en haut, et les petites s'estompent d'elles-mêmes.
+- **Où** : partout où la tête est montrée entière sur le fond sous-marin : l'accueil, l'écran « choisir », les leçons, les exercices sur le lagon, les problèmes, la récompense, la boutique (la mascotte en entier, à son échelle). **Pas à l'étal** : la mascotte y est rognée par la fenêtre de la cabane.
+- **Aux voiliers** (une scène de surface : des bulles dans le ciel n'auraient pas de sens) : le fondu seul, sans la teinte de l'eau ni les bulles. *Question au parent, défaut ci-dessus.*
+- **Dans le récif vivant** (la boucle d'images réduite) : le fondu, cuit dans la boucle (`art/mascotte/boucle.py`), sans bulles, trop petites à cette taille. *Question au parent, défaut ci-dessus.*
+- **Comment** :
+  - le fondu entre dans le traitement qui retire déjà le fond vert (`engine/mascotte.js`). C'est un masque fixe, puisque la coupe ne bouge pas d'un clip à l'autre (mesure dans le `README.md`) ;
+  - les bulles sont dessinées en direct, sur deux calques, l'un derrière la mascotte, l'autre devant. Elles ne prennent jamais un toucher : la zone de toucher de la mascotte (« réécouter ») ne change pas ;
+  - la bulle de BD passe au-dessus des bulles d'air ;
+  - en pause, les bulles font comme le lagon.
+- **Le budget** : les bulles sont le premier effet réduit quand la moyenne du temps d'image dépasse 20 ms (d'abord moitié moins, puis aucune). `tests/e2e/perf.mjs` avant et après, sur le profil `s5e`.
+- Mettre à jour `art/mascotte/README.md` (« sans fondu du cou ») et la section 11 de `docs/SPEC.md`.
+
+**3. Trois crans de difficulté au lieu de quatre** (décision du parent du 3 décembre 2026).
+- **Le cran retiré** : défaut de la conception, à confirmer par le parent : **« très dur »**. Restent « plus facile » (× 0,5), « conseillé » (× 1) et « plus dur » (× 1,5). *Question au parent : retirer « très dur » (défaut) ou « plus facile » ?*
+  - « Plus facile » sert à consolider, et c'est le cran où la protection fait redescendre (3 erreurs sur 5).
+  - « Très dur » est le cran qui a causé le plus de défauts : les séances courtes aux niveaux étroits, les étoiles gagnées aux voiliers en lâchant les bateaux au hasard (V13), le calcul à réponse fixe (R2).
+- **Ce que « très dur » apportait d'utile reste.** Les formes à trou passent dans « plus dur », pour **une question sur trois** (défaut). Cela concerne le calcul rapide (le trou sur le nombre de départ ou sur le second nombre) et la multiplication (« 3 × ? = 12 » dans les deux sens). Aux additions, « plus dur » a déjà ses formes à trou (6.4) : ce qui disparaît, ce sont les familles mêlées. Le reste de « très dur » disparaît aussi : le niveau conseillé + 2 de la ligne avec « jouer », les repères au minimum, la tolérance resserrée. **La session recense, exercice par exercice (sections 4 à 7 quinquies), ce que faisait « très dur »** et dit dans la demande de fusion ce qui passe dans « plus dur ».
+- **Les données** : migration non destructive. Un réglage du parent ou une séance en pause au cran « très dur » passe à « plus dur ». L'historique garde « très dur » pour les séances passées. Le réglage « crans autorisés » de l'espace parent passe à trois crans.
+- **Le sélecteur** : trois vagues. Les phrases du cran retiré ne servent plus (listées). Son prompt de bouton est retiré de `docs/maquettes/boutons/PROMPTS.md`.
+- **La boutique** : la simulation est refaite (les étoiles × 2 disparaissent). Si la collection n'est plus complète en juin au rythme réglé, pour le profil de l'évaluation, la session le signale. **Elle ne change aucun prix sans le parent.**
+
+**4. Pas d'échauffement quand l'enfant a choisi l'exercice** (décision du parent du 3 décembre 2026).
+- Avec « choisir » et avec « À toi ! » quand c'est la séance du jour : la séance commence directement par la notion du jour (après le sélecteur). Avec « jouer » : rien ne change.
+- **Le temps de l'échauffement va à la notion du jour** (défaut), pour que la séance garde sa durée visée.
+- **La conséquence à mesurer** : la révision espacée des faits dus passe surtout par l'échauffement. La simulation mesure le retard des faits dus pour une enfant qui choisit un soir sur deux, et tous les soirs. Si ce retard grandit nettement, la session le décrit au parent avant d'aller plus loin.
+
+**5. Le calcul rapide, niveau 6 : + 9, + 19, + 29 et − 9** (décision du parent du 3 décembre 2026 ; `docs/IDEES.md`, section 3).
+- **Aujourd'hui** : « + 9 = + 10 puis − 1 », seulement + 9. **Désormais** : + 9, + 19 et + 29 (on ajoute 10, 20 ou 30, puis on recule d'un pas) ; − 9 (on retire 10, puis on avance d'un pas).
+- **L'ordre** (défaut) : + 9 et − 9 dès le niveau 6 ; + 19 et + 29 seulement quand le niveau 3 (les dizaines rondes, + 20 et + 30) est acquis.
+- **Le mur** : + 19, le poisson descend de deux rangées puis recule d'une case ; − 9, il monte d'une rangée puis avance d'une case.
+- **Les erreurs** :
+  - C3 s'étend : « + 19, c'est + 20 puis on recule d'un pas. » ;
+  - une erreur nouvelle, C6, l'oubli du « + 1 » de − 9 (43 − 9 = 33) : « − 9, c'est − 10 puis on avance d'un pas. »
+  - Le coquillage : le premier pas du poisson, comme aujourd'hui.
+- **La leçon L8** est complétée d'une courte scène pour − 9 et pour + 19 (défaut : pas de leçon nouvelle).
+- **Le domaine** : tout le domaine sur le mur de 1 à 100, chaque calcul lu avec son fichier de voix.
+
+**6. Les petites corrections.**
+- **« Oh ! Il est brillant ! »** pour une créature au masculin (`genre` « m » de `cartes.json` : 38 créatures sur 60). La phrase actuelle reste pour le féminin.
+- **La carte du crabe** : elle est verte, alors que le crabe du récif et de la boutique est rouge orangé. Le parent génère la nouvelle image (prompt dans `docs/maquettes/cartes/PROMPTS.md`). Si elle est déposée avant le lot (`app/assets/cards/crabe.webp`, même nom), la session l'intègre ; sinon, rien à faire.
+- **L'étal : deux étiquettes de prix qui se chevauchent** (relecture du lot « Banc Android », constat 4 : à certains tirages, l'ardoise des huîtres recouvre celle de la sole). **La maquette `art/etal/` n'est pas modifiée.** La correction passe par les raccords de `art/tools/export-etal.mjs`, ou par le placement des ardoises écrites par l'application. La règle : **aucune ardoise n'en recouvre une autre, à aucun tirage**. Un test unitaire parcourt toutes les pêches possibles (8 produits sur 12).
+- **Les problèmes : la plaque après les données** (`docs/IDEES.md`, « la plaque avant les données »). Quand la plaque de la réponse ne peut pas aller au-dessus du dépôt, elle va à droite de la dernière donnée (« 24 5 ? »), jamais avant. Un test parcourt les 200 énoncés de la banque.
+
+**Voix** : phrases nouvelles, listées avec leur nombre et leur poids :
+- « Quitter. Touche encore pour fermer l'application. » et « À bientôt ! » ;
+- « Oh ! Il est brillant ! » ;
+- les calculs du niveau 6 (+ 19, + 29, − 9, et leurs formes à trou) ;
+- C3, C6 et la leçon L8.
+
+Estimation de la conception : environ 500 phrases, 3 à 3,5 Mo. **Le plafond de la voix** : le dossier pèse 90,1 Mo pour un plafond de 95 Mo (marge : 4,9 Mo). Ce lot passe, mais le lot des fractions, qui suit, ne tiendra pas sous 95 Mo. *Question au parent : relever le plafond à 105 Mo (défaut), comme il a été relevé pour la boutique puis les problèmes.* Aucune voix n'est fabriquée dans le lot.
+
+**Documents** : `docs/SPEC.md` (sections 2, 3, 4, 6, 7, 7 quater, 7 quinquies, 10, 11), le guide du parent (le bouton « Quitter », les trois crans), le journal de conception, `docs/IDEES.md` (les questions tranchées).
+
+**Recette du lot** : la méthode commune, sur le banc Android. En plus :
+- `tests/e2e/quitter.mjs` : les deux touchers, le toucher ailleurs, les trois états de l'accueil ; la séance en pause retrouvée au lancement suivant ; l'écran « au revoir » quand la fenêtre ne se ferme pas, et le retour d'un toucher ; aucune entrée d'historique ajoutée par l'application ;
+- les captures du bas du cou sur chaque écran concerné, comparées à `docs/maquettes/mascotte-cou/` ; `perf.mjs` avant et après ;
+- les séquences (`b-sequences.mjs`) à trois crans ; une sauvegarde au cran « très dur » restaurée ;
+- la simulation : retard des faits dus sans échauffement ; calibrage de la boutique à trois crans ; niveau 6 du calcul rapide ;
+- les tests unitaires des ardoises de l'étal et de la plaque des problèmes.
+
+### 28. Lot « Les fractions » (avec un point d'arrêt « maquette »)
+
+**Origine** : décision du parent du 3 décembre 2026 (« oui, il faut prévoir un lot pour ce nouveau programme »). Il l'avait remis à plus tard le 6 octobre 2026.
+
+**Après le lot 27** : les fractions se conçoivent directement avec trois crans, et les deux lots modifient `docs/SPEC.md`. **Avec un point d'arrêt « maquette »** : la règle du 30 septembre (aucun exercice nouveau sans maquette validée de son rendu final) et la méthode commune, « Le point d'arrêt maquette », point 3 (`docs/maquettes/fractions/PROPOSITION.md`).
+
+**Le programme officiel** (programme de mathématiques du cycle 2, annexe 4 : https://www.education.gouv.fr/sites/default/files/ensel135_annexe4.pdf ; à citer dans la proposition, mot pour mot, depuis le texte officiel) :
+- « Les fractions rencontrées au CE1 sont les fractions d'un tout. Elles sont, par nature, inférieures ou égales à 1. » ; « Les fractions rencontrées au CE1 ont un dénominateur égal à 2, 3, 4, 5, 6, 8 ou 10. »
+- « Le travail sur les fractions commence dès la période 2 par l'introduction des fractions unitaires (de numérateur égal à 1) d'un tout et de leur écriture fractionnaire. » ; « Dès la période 4, les élèves apprennent à comparer des fractions dans des cas simples. »
+- Le reste du CE1 :
+  - interpréter, représenter, écrire et lire 1/2, 1/3, 1/4, 1/5, 1/6, 1/8 et 1/10 (une part d'une ficelle, d'une bande, d'une figure) ;
+  - les fractions inférieures ou égales à 1 (3/8, c'est trois parts d'un tout partagé en huit, et 1/8 + 1/8 + 1/8) ;
+  - le numérateur et le dénominateur ;
+  - comparer à même dénominateur (2/5 < 3/5), et à numérateur 1 (1/5 < 1/3) ;
+  - ajouter et retrancher à même dénominateur ;
+  - compléter à 1 (2/5 + 3/5 = 1 ; la part qui reste) ;
+  - le vocabulaire « moitié », « demi », « quart », « numérateur », « dénominateur ».
+- **Le calendrier** : en zone C, la période 2 finit le 18 décembre 2026 et la période 4 commence le 22 février 2027 (`calendrier.json`). Le lot ne sera pas dans l'application avant Noël. Il vaut la peine de demander à l'enseignante où en est la classe et quels mots elle emploie (`docs/IDEES.md`, section 7).
+
+**Ce que la maquette propose** (propositions de la conception, chacune à confirmer par la maquette et la simulation) :
+- **Un huitième exercice**, dans l'écran « choisir » et dans la rotation de « jouer », avec sa tuile et ses niveaux.
+- **Les supports** sont ceux du programme, dans le décor marin : une bande (un ruban, une corde à partager), un disque (une galette), une figure quadrillée, et des partages concrets (une bouteille versée dans quatre verres, l'exemple du programme). Les parts sont toujours dessinées par l'application, dans le style de l'atelier.
+- **Les formats**, au toucher, sans clavier de lettres :
+  - reconnaître (quelle image montre un quart ? avec un partage en parts inégales parmi les choix) ;
+  - colorier (toucher les parts pour colorier 3/8) ;
+  - lire (une fraction écrite : choisir l'image ; ou entendre « trois huitièmes » : choisir l'écriture) ;
+  - écrire au pavé, en deux cases, le numérateur au-dessus du trait, le dénominateur dessous ;
+  - partager une bande en parts égales (avec un quadrillage d'aide) ;
+  - composer (3/8 = 1/8 + 1/8 + 1/8) ;
+  - compléter à 1 ;
+  - comparer.
+- **Les niveaux, à affiner** :
+  1. la moitié et le quart ;
+  2. les fractions unitaires (1/2 à 1/10) : reconnaître, lire ;
+  3. des parts égales, ou non ;
+  4. les fractions jusqu'à 1 : colorier, lire, écrire ;
+  5. une fraction comme somme de fractions unitaires ;
+  6. compléter à 1 ;
+  7. comparer à même dénominateur ;
+  8. comparer à numérateur 1 ;
+  9. ajouter et retrancher à même dénominateur.
+
+  Avec « jouer », les niveaux 7 à 9 ne viennent pas avant la période 4 (défaut) ; avec « choisir », tous les niveaux sont accessibles, comme ailleurs.
+- **Les erreurs à reconnaître** :
+  - accepter des parts inégales ;
+  - compter les parts non coloriées ;
+  - inverser le numérateur et le dénominateur ;
+  - croire que 1/6 > 1/3 « parce que 6 > 3 » (le programme le signale) ;
+  - ajouter les dénominateurs (1/4 + 1/4 = 2/8).
+
+  Chacune a son retour oral et son code.
+- **Les leçons** : la moitié et le quart ; des parts égales ; écrire une fraction (le numérateur, le dénominateur) ; comparer (pour la période 4). Leurs numéros suivent L18.
+- **Ce que dit la voix** : un ensemble fini (« un demi », « un tiers », « un quart », « trois cinquièmes »… : 38 fractions de dénominateur 2, 3, 4, 5, 6, 8 ou 10, jusqu'à 1). Le nombre de phrases et leur poids sont donnés dans la proposition. Le plafond de la voix est la question posée par la fiche 27.
+- **Le problème du jour** : pas de problèmes de fractions dans ce lot (défaut) ; à proposer ensuite, si le parent le souhaite.
+
+**Voix, documents, recette** : la méthode commune. La simulation de l'année est étendue aux fractions (`tests/sim-seances.mjs`), et les séquences sont lues (`b-sequences.mjs`).

@@ -10,3 +10,4 @@ __pycache__/
 tools/voix/a-refaire.txt
 .venv*/
 tools/voix/durees-a-reecouter.html
+tests/recette-fonctionnelle/out*/

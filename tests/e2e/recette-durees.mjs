@@ -14,7 +14,7 @@ const PASSER = process.argv.includes("--passer"); // l'enfant touche « passer �
 // (bloc « Sommes jusqu'à 30 » et « Multiplication ») --bloc : seulement les familles 8 à 12, leurs appuis et la multiplication
 const BLOC = process.argv.includes("--bloc");
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [] });
 const out = [];
 // la plus longue attente sans commande : échantillonnée toutes les 100 ms dans la page (`window.__gap`)
 const MONITOR = () => {
@@ -167,7 +167,7 @@ for (const [famille, appui] of BLOC ? [[8, "deuxCadres"], [9, "reflet"]] : [[1, 
 // lot « Les voiliers » : niveaux 1, 5 et 9 (double encadrement), au calme (cran « plus facile ») : l'exemple guidé, un bon
 // passage, « je ne sais pas » (le bateau va seul), une erreur puis une deuxième (le bateau va seul) ; la mer en WebGL
 // logiciel (sans processeur graphique, la scène est lente : les gestes suivent l'horloge, pas les images)
-const bgl = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const bgl = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 for (const niveau of BLOC ? [] : [1, 5, 9]) {
   const context = await bgl.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true }); await context.addInitScript(MONITOR); await demarrageTouche(context); const page = await context.newPage();
   await page.goto(url + "?nosw"); await page.waitForFunction(() => window.__ready !== undefined);

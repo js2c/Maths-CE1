@@ -30,7 +30,7 @@ const args = process.argv.slice(2), arg = (k, d = null) => (args.includes(k) ? a
 const OUT = resolve(arg("--out", "tests/e2e/out/passages")); mkdirSync(OUT, { recursive: true });
 const COURT = args.includes("--court"), LENT = Number(arg("--lent", 1)), seul = arg("--seul")?.split(","), part = (p) => !seul || seul.includes(p);
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 const T = (ms) => ms * Math.max(1, LENT / 2);
 

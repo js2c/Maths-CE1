@@ -19,7 +19,7 @@ import { albumParLeRecif } from "./recif-commun.mjs";
 const args = process.argv.slice(2), OUT = resolve(args.includes("--out") ? args[args.indexOf("--out") + 1] : "tests/e2e/out/sauvegardes"); mkdirSync(OUT, { recursive: true });
 const CASES = [["mois", "reel", 2, 4], ["trois-mois", "reel", 3, 12], ["difficulte", "diff", 2, 6]];
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 for (const [name, profil, per, weeks] of CASES) {
   const file = join(OUT, `${name}.json`);

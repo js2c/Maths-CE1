@@ -21,7 +21,7 @@ import { serve } from "../serve.mjs";
 const args = process.argv.slice(2), arg = (k, d = null) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const LENT = Number(arg("--lent", 4)), BATEAUX = Number(arg("--bateaux", 12)), DENSITE = Number(arg("--densite", 1.5)), CONTROLE = !args.includes("--sans-controle");
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: DENSITE, hasTouch: true });
 const page = await context.newPage(), errors = [];

@@ -20,7 +20,7 @@ const OUT = resolve(opt("--out") ?? "tests/e2e/out/crans"); mkdirSync(OUT, { rec
 const m1 = JSON.parse(readFileSync(new URL("../../app/content/module1.json", import.meta.url)));
 const niveaux = (opt("--niveaux") ?? "1,2,3,4,5,6,7,8,9,10,11,12,13").split(",").map(Number), CRANS = ["facile", "conseille", "dur", "tresdur"];
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: true }), page = await context.newPage(), errors = [];
 page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });

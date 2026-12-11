@@ -96,7 +96,8 @@ export const finReelle = (cible) => cible.addInitScript(() => { window.__finSans
 
 // (un contexte sans taille d'écran : la tablette de référence)
 const profilParDefaut = (o = {}) => (o.viewport === undefined ? { ...optionsProfil(REFERENCE), ...o } : o);
-const avecAndroid = (o = {}) => ({ ...o, args: [...ARGS_ANDROID(), ...(o.args ?? [])] });
+// le Chromium de la variable CHROMIUM quand un parcours n'en donne pas (GitHub n'a pas celui de Claude Code, /opt/pw-browsers)
+const avecAndroid = (o = {}) => ({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), ...o, args: [...ARGS_ANDROID(), ...(o.args ?? [])] });
 const envelopper = (browser) => {
   const newContext = browser.newContext.bind(browser), newPage = browser.newPage.bind(browser), close = browser.close.bind(browser);
   browser.newContext = async (o, ...a) => brancher(await newContext(profilParDefaut(o), ...a));

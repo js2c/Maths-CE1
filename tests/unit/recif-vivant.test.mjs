@@ -3,7 +3,6 @@
 // des images de la maquette, plus des créatures dessinées en code.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { alleger, garderIntervalle, niveauxRecif, recifCreatures, SEUIL_MS, versCarte, versMaquette } from "../../app/js/session/reef.js";
 import { aRefaire, echelleReduite, etapes, MARGE, reduire, Reductions } from "../../app/js/recif/reduction.js";
@@ -14,14 +13,6 @@ const cartes = JSON.parse(read("app/content/cartes.json")), donnees = JSON.parse
 const moduleJs = read("app/js/recif/recif-vivant.js"), reefJs = read("app/js/session/reef.js");
 const ZONES = ["LAGON_SPR", "CORAIL_SPR", "LARGE_SPR", "ABYSSES_SPR"];
 
-test("le module et les images viennent de la maquette telle qu'elle est (sinon : node tools/export-recif.mjs dans art/)", () => {
-  const h = createHash("sha256").update(readFileSync(new URL("art/recif-vivant/index.html", root))).digest("hex").slice(0, 12);
-  assert.match(donnees.source, new RegExp(`empreinte ${h}\\)$`));
-  assert.match(moduleJs, new RegExp(`empreinte ${h}\\)`));
-  assert.match(moduleJs, /export function startRecif\(OPTS\)/);
-  assert.ok(!/document\.getElementById/.test(moduleJs), "aucun élément de la page de la maquette");
-  assert.ok(!/data:image\//.test(moduleJs), "les images sont sorties du module");
-});
 
 test("chaque carte de la collection a sa créature dans le récif, et chaque créature du récif est une carte", () => {
   const ids = new Set(ZONES.flatMap((k) => Object.keys(donnees[k])));

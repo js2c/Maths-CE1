@@ -1,5 +1,6 @@
-// FICHIER GÉNÉRÉ par art/tools/export-voiliers.mjs depuis art/voiliers/index.html (empreinte 8ced5d2bca4c) : ne pas
-// modifier à la main. Le script de la maquette du jeu des voiliers, tel quel, enveloppé dans startVoiliers ; ses raccords
+// Issu de la maquette art/voiliers/index.html (dernier export, empreinte 8ced5d2bca4c). Depuis décembre 2026,
+// CE FICHIER EST LA SOURCE : on le modifie directement ; la maquette et art/tools/export-voiliers.mjs ne sont plus tenus à jour.
+// Le script de la maquette du jeu des voiliers, tel quel, enveloppé dans startVoiliers ; ses raccords
 // à l'application sont décrits dans l'outil (RETOUCHES, SECTIONS, RACCORDS). Les images sont dans assets/voiliers/.
 //
 // OPTS : { racine : la scène (#stage) ; gl, gs, fx : les trois canvas (la mer, les bateaux et les bouées, les effets) ;

@@ -1,5 +1,6 @@
-// FICHIER GÉNÉRÉ par art/tools/export-etal.mjs depuis art/etal/index.html (empreinte a7482b134b53) : ne pas modifier à
-// la main. Le script de la maquette de l'étal du pêcheur, tel quel, enveloppé dans startEtal ; ses raccords à l'application
+// Issu de la maquette art/etal/index.html (dernier export, empreinte a7482b134b53). Depuis décembre 2026,
+// CE FICHIER EST LA SOURCE : on le modifie directement ; la maquette et art/tools/export-etal.mjs ne sont plus tenus à jour.
+// Le script de la maquette de l'étal du pêcheur, tel quel, enveloppé dans startEtal ; ses raccords à l'application
 // sont décrits dans l'outil (RETOUCHES, SECTIONS, RACCORDS). Les images sont dans assets/etal/.
 //
 // OPTS : { images : le dossier des images (« assets/etal/ ») ; police : la police des ardoises ; reglages : etal.json ;

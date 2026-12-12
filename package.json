@@ -7,7 +7,7 @@
     "test": "node --test tests/unit/*.test.mjs",
     "serve": "node tests/serve.mjs 8080",
     "precache": "node tools/precache.mjs",
-    "verifier": "node tools/precache.mjs --check && node --test tests/unit/*.test.mjs"
+    "verif": "node tests/verif.mjs"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.5"

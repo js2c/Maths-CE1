@@ -11,7 +11,7 @@ import { serve } from "../serve.mjs";
 const args = process.argv.slice(2), OUT = resolve(args[args.indexOf("--out") + 1] && args.includes("--out") ? args[args.indexOf("--out") + 1] : "tests/e2e/out/seance.mp4");
 const TMP = resolve("tests/e2e/out/frames"); rmSync(TMP, { recursive: true, force: true }); mkdirSync(TMP, { recursive: true });
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium" });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: true });
 const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
 const frames = [];

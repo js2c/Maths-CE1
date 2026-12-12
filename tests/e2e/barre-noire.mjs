@@ -24,7 +24,7 @@ const args = process.argv.slice(2), arg = (k, d = null) => (args.includes(k) ? a
 const OUT = resolve(arg("--out", "tests/e2e/out/barre-noire")); mkdirSync(OUT, { recursive: true });
 const { srv, url } = await serve(0);
 // avec le rendu de la carte graphique simulé (SwiftShader), au plus près de la tablette
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 const EXOS = [{ id: "ligne", module: 1 }, { id: "additions", module: 2 }, { id: "calcul", module: 3 }, { id: "voiliers", module: 4 }, { id: "multiplication", module: 5 }, { id: "etal", module: 6 }];
 

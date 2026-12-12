@@ -18,7 +18,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
 const OUT = resolve(opt("--out", "tests/e2e/out/recette")); mkdirSync(OUT, { recursive: true });
 const DELAI = Math.round(Number(opt("--delai", "1.5")) * 1000); // temps de réponse de l'enfant
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [...(opt("--module") === "4" ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [])] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [...(opt("--module") === "4" ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [])] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: true }); await demarrageTouche(context);
 const page = await context.newPage();
 const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });

@@ -37,7 +37,7 @@ const OUT = resolve(opt("--out", "tests/e2e/out/problemes")); mkdirSync(OUT, { r
 const FIXTURES_DIR = resolve("tests/e2e/fixtures/problemes-objets"), FIXTURES = JSON.parse(readFileSync(join(FIXTURES_DIR, "objets.json"), "utf8"));
 const SEUL = opt("--seul", null), textes = JSON.parse(readFileSync(new URL("../../app/content/textes.json", import.meta.url), "utf8"));
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 const journal = [];
 

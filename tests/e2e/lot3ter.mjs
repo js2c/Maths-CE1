@@ -28,7 +28,7 @@ const textes = JSON.parse(readFileSync("app/content/textes.json", "utf8")), sean
 const SAVE = join(OUT, "base-un-mois.json");
 if (part("appui") && !existsSync(SAVE)) execFileSync("node", ["tools/sauvegarde-test.mjs", "reel", "2", "4", "--sortie", SAVE], { stdio: "ignore" });
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 export const open = async (q = "", prep = null, { width = 1280, height = 800 } = {}, prepArg = null) => {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true }), page = await context.newPage(), errors = [];

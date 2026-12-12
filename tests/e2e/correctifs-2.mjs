@@ -27,7 +27,7 @@ const args = process.argv.slice(2), arg = (k, d = null) => (args.includes(k) ? a
 const OUT = resolve(arg("--out", "tests/e2e/out/correctifs-2")); mkdirSync(OUT, { recursive: true });
 const seul = arg("--seul")?.split(","), part = (p) => !seul || seul.includes(p);
 const { srv, url } = await serve(0);
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const fail = []; const check = (ok, what) => { console.log(`${ok ? "ok  " : "ÉCHEC"} ${what}`); if (!ok) fail.push(what); };
 const TABLETTE = [1138, 711, 2.25], TAILLES = [[1280, 800, 1], [1920, 1200, 1], TABLETTE];
 const nom = ([w, , d]) => (d > 1 ? `${w}d${d}` : String(w));

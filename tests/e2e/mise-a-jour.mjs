@@ -73,7 +73,7 @@ const url = `http://127.0.0.1:${srv.address().port}${PREFIX}`;
 console.log(`racine servie : ${ROOT} ; phrase au son changé : « ${X} » (${xf} -> ${YF})`);
 
 // ---------------------------------------------------------------- la tablette
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: [] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", args: [] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: true });
 await accueilReel(context);
 const errors = [], manques = [];

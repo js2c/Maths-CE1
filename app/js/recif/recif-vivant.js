@@ -1,5 +1,6 @@
-// FICHIER GÉNÉRÉ par art/tools/export-recif.mjs depuis art/recif-vivant/index.html (empreinte c688585e2500) : ne pas
-// modifier à la main. Le script de la maquette du récif vivant, tel quel, enveloppé dans startRecif ; ses raccords à
+// Issu de la maquette art/recif-vivant/index.html (dernier export, empreinte c688585e2500). Depuis décembre 2026,
+// CE FICHIER EST LA SOURCE : on le modifie directement ; la maquette et art/tools/export-recif.mjs ne sont plus tenus à jour.
+// Le script de la maquette du récif vivant, tel quel, enveloppé dans startRecif ; ses raccords à
 // l'application sont décrits dans l'outil (RETOUCHES). Les images sont dans assets/recif/ (donnees.json).
 //
 // OPTS : { cv, glc : les deux canvas ; donnees : assets/recif/donnees.json ; owned, brillantes : les créatures (noms de
